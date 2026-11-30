@@ -17,7 +17,9 @@ export default async function handler(req, res) {
     const subscriptions = state.subscriptions || [];
     const dropped = new Set();
     let sent = 0;
+    const report = [];
     for (const sub of subscriptions) {
+      const info = { timeZone: sub.timeZone, addedAt: sub.createdAt, endpointHost: new URL(sub.endpoint).host };
       try {
         await webpush.sendNotification(
           sub,
@@ -25,9 +27,11 @@ export default async function handler(req, res) {
           { TTL: 300 },
         );
         sent++;
+        report.push({ ...info, result: 'accepted by push service' });
       } catch (err) {
         if (err.statusCode === 404 || err.statusCode === 410) dropped.add(sub.endpoint);
         else console.error('test push failed:', err.message);
+        report.push({ ...info, result: err.statusCode ? `rejected (HTTP ${err.statusCode})` : `not sent: ${err.message}` });
       }
     }
     if (dropped.size) {
@@ -37,7 +41,7 @@ export default async function handler(req, res) {
         sent: cur.sent || {},
       }), 'Remove expired reminder devices');
     }
-    return res.status(200).json({ devices: subscriptions.length, sent, removedDevices: dropped.size });
+    return res.status(200).json({ devices: subscriptions.length, sent, removedDevices: dropped.size, report });
   } catch (err) {
     console.error('test route failed:', err.message);
     return res.status(500).json({ error: 'Could not send the test. Please try again.' });
