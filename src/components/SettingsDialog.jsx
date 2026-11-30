@@ -39,6 +39,25 @@ export default function SettingsDialog({ onClose }) {
     }
   };
 
+  const sendTest = async () => {
+    setMessage('');
+    try {
+      const res = await fetch('/api/push/test', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${getSettings().token}` },
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Could not send the test. Please try again.');
+      setMessage(
+        body.sent > 0
+          ? `Test sent to ${body.sent} of ${body.devices} device(s). It should appear within a few seconds.`
+          : 'No devices have reminders turned on yet.',
+      );
+    } catch (err) {
+      setMessage(err.message);
+    }
+  };
+
   const download = () => {
     const blob = new Blob([exportText()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -95,6 +114,14 @@ export default function SettingsDialog({ onClose }) {
               className="rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
             >
               {reminders ? 'Turn off reminders on this device' : 'Turn on reminders on this device'}
+            </button>
+          )}
+          {pushSupported() && hasVapid && getSettings().token && (
+            <button
+              onClick={sendTest}
+              className="ml-2 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            >
+              Send test notification
             </button>
           )}
         </section>
