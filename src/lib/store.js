@@ -1,6 +1,6 @@
 // The local, offline-first copy of the habit document.
 // Every change is written to localStorage immediately; sync.js pushes it when online.
-import { emptyDoc, mergeDocs, normalizeDoc, serializeDoc } from '../../shared/doc.js';
+import { emptyDoc, mergeDocs, normalizeDoc, serializeDoc, NOTE_MAX_LENGTH } from '../../shared/doc.js';
 
 const KEY = 'habitgrid.doc.v1';
 const listeners = new Set();
@@ -84,6 +84,11 @@ export function toggleCheck(habitId, date) {
     ...doc,
     checks: [...rest, { habit: habitId, date, done, updatedAt: nowIso() }],
   });
+}
+
+// The single notepad. Newest edit wins when merged with another device's copy.
+export function setNote(text) {
+  commit({ ...doc, notes: { text: text.slice(0, NOTE_MAX_LENGTH), updatedAt: nowIso() } });
 }
 
 export function mergeRemote(remote) {

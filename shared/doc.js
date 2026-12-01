@@ -11,19 +11,24 @@
 //    ],
 //    "checks": [
 //      { "habit": "…", "date": "2026-11-24", "done": true, "updatedAt": "…" }
-//    ]
+//    ],
+//    "notes": { "text": "Free-form plain text", "updatedAt": "…" }
 //  }
 //
-// Merging is last-writer-wins per record: habits by id, checks by (habit, date).
-// Deletions are tombstones (deleted: true), so they also sync.
+// Merging is last-writer-wins per record: habits by id, checks by (habit, date),
+// and the single note as a whole. Deletions are tombstones (deleted: true), so they also sync.
+// Files without "notes" still load; the note simply starts empty.
 
 export const FORMAT = 'habitgrid';
 export const VERSION = 1;
 
 export const DEFAULT_COLOR = '#16a34a';
+export const NOTE_MAX_LENGTH = 20000;
+
+const EPOCH = new Date(0).toISOString();
 
 export function emptyDoc() {
-  return { format: FORMAT, version: VERSION, habits: [], checks: [] };
+  return { format: FORMAT, version: VERSION, habits: [], checks: [], notes: { text: '', updatedAt: EPOCH } };
 }
 
 const isStr = (v) => typeof v === 'string';
@@ -36,6 +41,12 @@ const ts = (s) => {
 export function normalizeDoc(input) {
   const out = emptyDoc();
   if (!input || typeof input !== 'object') return out;
+  if (input.notes && typeof input.notes === 'object') {
+    out.notes = {
+      text: isStr(input.notes.text) ? input.notes.text.slice(0, NOTE_MAX_LENGTH) : '',
+      updatedAt: isStr(input.notes.updatedAt) ? input.notes.updatedAt : EPOCH,
+    };
+  }
   for (const h of Array.isArray(input.habits) ? input.habits : []) {
     if (!h || !isStr(h.id) || !h.id) continue;
     out.habits.push({
@@ -90,7 +101,8 @@ export function mergeDocs(a, b) {
   const sortedChecks = [...checks.values()].sort(
     (x, y) => x.date.localeCompare(y.date) || x.habit.localeCompare(y.habit),
   );
-  return { format: FORMAT, version: VERSION, habits: sortedHabits, checks: sortedChecks };
+  const notes = newer(A.notes, B.notes);
+  return { format: FORMAT, version: VERSION, habits: sortedHabits, checks: sortedChecks, notes };
 }
 
 // Stable JSON text for storage in git / download. Two-space indent, trailing newline.

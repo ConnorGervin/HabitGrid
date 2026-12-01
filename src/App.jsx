@@ -4,6 +4,7 @@ import { startSync, subscribeStatus, getStatus, syncNow, getSettings } from './l
 import { refreshReminderDevice } from './lib/push';
 import { mondayOf, addDays, todayISO, formatWeekRange } from './lib/dates';
 import WeekGrid from './components/WeekGrid';
+import NotesPanel from './components/NotesPanel';
 import HabitEditor from './components/HabitEditor';
 import SettingsDialog from './components/SettingsDialog';
 
@@ -72,6 +73,7 @@ export default function App() {
         {activeHabits(doc).length === 0 && (
           <p className="py-10 text-center text-slate-500">No habits yet. Add one to start your grid.</p>
         )}
+        <NotesPanel note={doc.notes} />
       </main>
 
       <footer className="mt-6">

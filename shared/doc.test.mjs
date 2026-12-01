@@ -66,3 +66,26 @@ test('serialize is pretty, human-readable JSON with trailing newline', () => {
   assert.ok(text.includes('\n  "habits"'));
   assert.equal(JSON.parse(text).format, 'habitgrid');
 });
+
+test('a file without notes loads with an empty note', () => {
+  const d = normalizeDoc({ habits: [], checks: [] });
+  assert.equal(d.notes.text, '');
+  assert.equal(d.notes.updatedAt, new Date(0).toISOString());
+});
+
+test('newer note wins in both merge orders', () => {
+  const older = { ...emptyDoc(), notes: { text: 'from phone', updatedAt: '2026-11-25T10:00:00Z' } };
+  const newer = { ...emptyDoc(), notes: { text: 'from laptop', updatedAt: '2026-11-25T11:00:00Z' } };
+  assert.equal(mergeDocs(older, newer).notes.text, 'from laptop');
+  assert.equal(mergeDocs(newer, older).notes.text, 'from laptop');
+});
+
+test('note text is capped at 20,000 characters', () => {
+  const d = normalizeDoc({ notes: { text: 'x'.repeat(25000), updatedAt: '2026-11-25T10:00:00Z' } });
+  assert.equal(d.notes.text.length, 20000);
+});
+
+test('notes survive a round trip through the stored text', () => {
+  const doc = { ...emptyDoc(), notes: { text: 'line one\nline two', updatedAt: '2026-11-25T10:00:00Z' } };
+  assert.equal(JSON.parse(serializeDoc(doc)).notes.text, 'line one\nline two');
+});
