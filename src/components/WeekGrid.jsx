@@ -4,7 +4,7 @@ import { streaks } from '../../shared/streak.js';
 import { weekDates, weekdayShort, toISO, todayISO, parseISO } from '../lib/dates';
 import HabitCard from './HabitCard';
 
-// Habits as cards, with seven tick tiles for the week. Tap a card's header to edit it.
+// Each habit is a card with seven pill tiles for the week. Tap the header to edit.
 export default function WeekGrid({ doc, monday, onEdit }) {
   const days = weekDates(monday);
   const today = todayISO();
@@ -12,24 +12,15 @@ export default function WeekGrid({ doc, monday, onEdit }) {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-7 gap-1.5 px-1 text-center text-xs text-[#8e8e93]">
-        {days.map((d) => (
-          <div key={toISO(d)} className={toISO(d) === today ? 'font-semibold text-[#34c759]' : ''}>
-            <div>{weekdayShort(d)}</div>
-            <div className="tabular-nums">{d.getDate()}</div>
-          </div>
-        ))}
-      </div>
-
       {habits.map((habit) => {
         const count = days.filter((d) => isDone(doc, habit.id, toISO(d))).length;
+        const { current } = streaks(doc.checks, habit, today);
         const target = habit.timesPerWeek ?? 7;
         return (
           <HabitCard
             key={habit.id}
             habit={habit}
-            streak={streaks(doc.checks, habit, today)}
-            subtitle={`${count}/${target} this week`}
+            subtitle={`🔥 ${current} · ${count}/${target} this week`}
             onClick={() => onEdit(habit)}
           >
             <div className="grid grid-cols-7 gap-1.5">
@@ -38,22 +29,19 @@ export default function WeekGrid({ doc, monday, onEdit }) {
                 const done = isDone(doc, habit.id, iso);
                 const future = iso > today;
                 return (
-                  <button
-                    key={iso}
-                    onClick={() => toggleCheck(habit.id, iso)}
-                    disabled={future}
-                    aria-pressed={done}
-                    aria-label={`${habit.name}, ${parseISO(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}`}
-                    style={done ? { backgroundColor: habit.color } : undefined}
-                    className={[
-                      'h-10 w-full rounded-[10px] transition-colors',
-                      done ? '' : 'bg-[#1c1c1e] hover:bg-[#2c2c2e]',
-                      iso === today ? 'ring-1 ring-[#34c759]/70' : '',
-                      future ? 'cursor-not-allowed opacity-40' : 'active:scale-95',
-                    ].join(' ')}
-                  >
-                    <span className="sr-only">{done ? 'done' : 'not done'}</span>
-                  </button>
+                  <div key={iso} className="flex flex-col items-stretch gap-1.5">
+                    <span className={`text-center text-[10px] ${iso === today ? 'text-[#8cc63f]' : 'text-[#6e6e73]'}`}>{weekdayShort(d)}</span>
+                    <button
+                      onClick={() => toggleCheck(habit.id, iso)}
+                      disabled={future}
+                      aria-pressed={done}
+                      aria-label={`${habit.name}, ${parseISO(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}`}
+                      style={done ? { backgroundColor: habit.color } : { backgroundColor: `${habit.color}2b` }}
+                      className={`h-3.5 w-full rounded-full transition-transform ${future ? 'cursor-not-allowed opacity-30' : 'active:scale-95'}`}
+                    >
+                      <span className="sr-only">{done ? 'done' : 'not done'}</span>
+                    </button>
+                  </div>
                 );
               })}
             </div>

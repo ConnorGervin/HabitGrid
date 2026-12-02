@@ -64,3 +64,5 @@ export function yearColumns(year) {
   }
   return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
 }
+
+export const formatShortMonth = (d) => d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
