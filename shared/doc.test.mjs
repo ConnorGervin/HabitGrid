@@ -89,3 +89,22 @@ test('notes survive a round trip through the stored text', () => {
   const doc = { ...emptyDoc(), notes: { text: 'line one\nline two', updatedAt: '2026-11-25T10:00:00Z' } };
   assert.equal(JSON.parse(serializeDoc(doc)).notes.text, 'line one\nline two');
 });
+
+test('habit fields default when missing', () => {
+  const d = normalizeDoc({ habits: [{ id: 'x', name: 'Read' }] });
+  assert.equal(d.habits[0].streakMode, 'daily');
+  assert.equal(d.habits[0].timesPerWeek, 7);
+  assert.equal(d.habits[0].archived, false);
+});
+
+test('habit fields are kept and clamped', () => {
+  const d = normalizeDoc({ habits: [{ id: 'x', name: 'Gym', streakMode: 'weekly', timesPerWeek: 99, archived: true }] });
+  assert.equal(d.habits[0].streakMode, 'weekly');
+  assert.equal(d.habits[0].timesPerWeek, 7);
+  assert.equal(d.habits[0].archived, true);
+});
+
+test('unknown streak mode falls back to daily', () => {
+  const d = normalizeDoc({ habits: [{ id: 'x', name: 'Gym', streakMode: 'yearly' }] });
+  assert.equal(d.habits[0].streakMode, 'daily');
+});

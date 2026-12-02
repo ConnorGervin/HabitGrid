@@ -46,7 +46,7 @@ function commit(next, info = {}) {
 export const activeHabits = (d = doc) =>
   d.habits.filter((h) => !h.deleted).sort((a, b) => a.position - b.position);
 
-export function addHabit({ name, color, reminder }) {
+export function addHabit({ name, color, reminder, streakMode = 'daily', timesPerWeek = 7 }) {
   const position = activeHabits().reduce((max, h) => Math.max(max, h.position + 1), 0);
   const t = nowIso();
   const habit = {
@@ -55,6 +55,9 @@ export function addHabit({ name, color, reminder }) {
     color,
     position,
     reminder: { enabled: Boolean(reminder?.enabled), time: reminder?.time || '08:00' },
+    streakMode,
+    timesPerWeek,
+    archived: false,
     createdAt: t,
     updatedAt: t,
     deleted: false,
@@ -74,6 +77,32 @@ export function updateHabit(id, patch) {
 // Deletes are tombstones so the deletion also reaches other devices.
 export function deleteHabit(id) {
   updateHabit(id, { deleted: true });
+}
+
+// Archived habits are hidden from the grids but kept, and can be restored.
+export function setArchived(id, archived) {
+  updateHabit(id, { archived });
+}
+
+// Swap a habit with its neighbour in the visible order ('up' or 'down').
+export function moveHabit(id, direction) {
+  const list = activeHabits().filter((h) => !h.archived);
+  const i = list.findIndex((h) => h.id === id);
+  const j = direction === 'up' ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  // Renumber the visible habits 0..n-1 in the new order, so ties in position can't stall a move.
+  const order = [...list];
+  [order[i], order[j]] = [order[j], order[i]];
+  const newPosition = new Map(order.map((h, k) => [h.id, k]));
+  const t = nowIso();
+  commit({
+    ...doc,
+    habits: doc.habits.map((h) =>
+      newPosition.has(h.id) && newPosition.get(h.id) !== h.position
+        ? { ...h, position: newPosition.get(h.id), updatedAt: t }
+        : h,
+    ),
+  });
 }
 
 export function toggleCheck(habitId, date) {
@@ -104,3 +133,6 @@ export function importJson(text) {
 }
 
 export const exportText = () => serializeDoc(doc);
+
+// Habits shown on the grids: not deleted and not archived.
+export const visibleHabits = (d = doc) => activeHabits(d).filter((h) => !h.archived);

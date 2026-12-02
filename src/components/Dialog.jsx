@@ -14,7 +14,7 @@ export default function Dialog({ title, onClose, children }) {
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:max-w-md sm:rounded-2xl dark:bg-slate-900"
+        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-[24px] bg-[#111] p-5 text-white shadow-xl sm:max-w-md sm:rounded-[24px]"
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>

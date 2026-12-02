@@ -3,15 +3,12 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
 body {
+  background: #000;
   min-height: 100dvh;
-  background: #f8fafc;
-}
-
-@media (prefers-color-scheme: dark) {
-  body { background: #020617; }
 }

@@ -1,22 +1,35 @@
 import { useState } from 'react';
 import Dialog from './Dialog';
-import { addHabit, updateHabit, deleteHabit } from '../lib/store';
+import { addHabit, updateHabit, deleteHabit, setArchived } from '../lib/store';
 
 export const PALETTE = ['#16a34a', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#f97316', '#eab308', '#64748b'];
 
-// Create or edit one habit, including its reminder.
+const MODES = [
+  { id: 'daily', label: 'Daily', hint: 'Consecutive days ticked.' },
+  { id: 'weekly', label: 'Weekly', hint: 'Consecutive weeks that reach your weekly target.' },
+  { id: 'monthly', label: 'Monthly', hint: 'Consecutive months that reach the target, pro-rated by week.' },
+];
+
+// Create or edit one habit: name, colour, how its streak counts, weekly target, and reminder.
 export default function HabitEditor({ habit, onClose }) {
   const [name, setName] = useState(habit?.name ?? '');
   const [color, setColor] = useState(habit?.color ?? PALETTE[0]);
+  const [streakMode, setStreakMode] = useState(habit?.streakMode ?? 'daily');
+  const [timesPerWeek, setTimesPerWeek] = useState(habit?.timesPerWeek ?? 7);
   const [remind, setRemind] = useState(habit?.reminder?.enabled ?? false);
   const [time, setTime] = useState(habit?.reminder?.time ?? '08:00');
 
   const save = (e) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const reminder = { enabled: remind, time };
-    if (habit) updateHabit(habit.id, { name: name.trim(), color, reminder });
-    else addHabit({ name, color, reminder });
+    const fields = { name: name.trim(), color, streakMode, timesPerWeek, reminder: { enabled: remind, time } };
+    if (habit) updateHabit(habit.id, fields);
+    else addHabit(fields);
+    onClose();
+  };
+
+  const archive = () => {
+    setArchived(habit.id, true);
     onClose();
   };
 
@@ -26,6 +39,8 @@ export default function HabitEditor({ habit, onClose }) {
       onClose();
     }
   };
+
+  const modeHint = MODES.find((m) => m.id === streakMode)?.hint;
 
   return (
     <Dialog title={habit ? 'Edit habit' : 'New habit'} onClose={onClose}>
@@ -38,7 +53,7 @@ export default function HabitEditor({ habit, onClose }) {
             onChange={(e) => setName(e.target.value)}
             maxLength={120}
             placeholder="e.g. Read 20 pages"
-            className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-none focus:border-emerald-500 dark:border-slate-700"
+            className="w-full rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] px-3 py-2.5 outline-none focus:border-[#34c759]"
           />
         </label>
 
@@ -52,36 +67,67 @@ export default function HabitEditor({ habit, onClose }) {
                 onClick={() => setColor(c)}
                 aria-label={`Colour ${c}`}
                 aria-pressed={color === c}
-                className={`h-8 w-8 rounded-full ring-offset-2 ring-offset-white dark:ring-offset-slate-900 ${color === c ? 'ring-2 ring-slate-700 dark:ring-slate-200' : ''}`}
+                className={`h-8 w-8 rounded-full ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0b0b0c]' : ''}`}
                 style={{ backgroundColor: c }}
               />
             ))}
           </div>
         </fieldset>
 
-        <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">Show streak</legend>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#1c1c1e] p-1">
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setStreakMode(m.id)}
+                aria-pressed={streakMode === m.id}
+                className={`rounded-lg py-1.5 text-sm ${streakMode === m.id ? 'bg-[#34c759] font-medium text-black' : 'text-[#8e8e93]'}`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-[#8e8e93]">{modeHint}</p>
+        </fieldset>
+
+        <div className="flex items-center justify-between rounded-xl bg-[#1c1c1e] p-3">
+          <div>
+            <div className="text-sm font-medium">Times per week</div>
+            <div className="text-xs text-[#8e8e93]">{timesPerWeek === 7 ? 'Every day' : `${timesPerWeek} day${timesPerWeek === 1 ? '' : 's'} a week`}</div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setTimesPerWeek((n) => Math.max(1, n - 1))} className="h-8 w-8 rounded-full bg-[#2c2c2e]" aria-label="Fewer times per week">−</button>
+            <span className="w-4 text-center tabular-nums">{timesPerWeek}</span>
+            <button type="button" onClick={() => setTimesPerWeek((n) => Math.min(7, n + 1))} className="h-8 w-8 rounded-full bg-[#2c2c2e]" aria-label="More times per week">+</button>
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-[#1c1c1e] p-3">
           <label className="flex items-center justify-between gap-3">
             <span className="text-sm font-medium">Remind me</span>
-            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="h-5 w-5 accent-emerald-600" />
+            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="h-5 w-5 accent-[#34c759]" />
           </label>
           {remind && (
             <label className="mt-3 flex items-center justify-between gap-3">
-              <span className="text-sm text-slate-600 dark:text-slate-400">Every day at</span>
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="rounded-md border border-slate-300 bg-transparent px-2 py-1 dark:border-slate-700" />
+              <span className="text-sm text-[#8e8e93]">Every day at</span>
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="rounded-md bg-black px-2 py-1" />
             </label>
           )}
-          <p className="mt-2 text-xs text-slate-500">Reminders arrive as notifications once you turn them on in Settings. Nothing is sent for habits you've already ticked that day.</p>
+          <p className="mt-2 text-xs text-[#8e8e93]">Reminders arrive as notifications once you turn them on in Settings. Nothing is sent for habits you've already ticked that day.</p>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           {habit ? (
-            <button type="button" onClick={remove} className="rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950">
-              Delete
-            </button>
+            <div className="flex gap-1">
+              <button type="button" onClick={archive} className="rounded-lg px-3 py-2 text-sm text-[#8e8e93] hover:bg-[#1c1c1e]">Archive</button>
+              <button type="button" onClick={remove} className="rounded-lg px-3 py-2 text-sm text-red-400 hover:bg-red-950/40">Delete</button>
+            </div>
           ) : <span />}
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
-            <button type="submit" disabled={!name.trim()} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-[#8e8e93] hover:bg-[#1c1c1e]">Cancel</button>
+            <button type="submit" disabled={!name.trim()} className="rounded-xl bg-[#34c759] px-4 py-2 text-sm font-medium text-black disabled:opacity-50">
               Save
             </button>
           </div>

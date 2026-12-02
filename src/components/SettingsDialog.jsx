@@ -3,11 +3,13 @@ import Dialog from './Dialog';
 import { exportText, importJson } from '../lib/store';
 import { getSettings, saveSettings, syncNow } from '../lib/sync';
 import { pushSupported, enableReminders, disableReminders, getSubscription } from '../lib/push';
+import ManageHabits from './ManageHabits';
 
 export default function SettingsDialog({ onClose }) {
   const [token, setToken] = useState(getSettings().token);
   const [message, setMessage] = useState('');
   const [reminders, setReminders] = useState(null); // null = checking
+  const [managing, setManaging] = useState(false);
   const fileRef = useRef(null);
   const hasVapid = Boolean(import.meta.env.VITE_VAPID_PUBLIC_KEY);
 
@@ -127,6 +129,12 @@ export default function SettingsDialog({ onClose }) {
         </section>
 
         <section className="space-y-2">
+          <h3 className="font-semibold">Habits</h3>
+          <p className="text-slate-600 dark:text-slate-400">Reorder your habits, or restore archived ones.</p>
+          <button onClick={() => setManaging(true)} className="rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Manage habits</button>
+        </section>
+
+        <section className="space-y-2">
           <h3 className="font-semibold">Your data</h3>
           <p className="text-slate-600 dark:text-slate-400">
             Everything is one plain JSON file. Download it as a backup, or import one from another device or an older backup.
@@ -138,6 +146,7 @@ export default function SettingsDialog({ onClose }) {
           </div>
         </section>
 
+        {managing && <ManageHabits onClose={() => setManaging(false)} />}
         {message && <p role="status" className="rounded-lg bg-slate-100 p-3 dark:bg-slate-800">{message}</p>}
       </div>
     </Dialog>

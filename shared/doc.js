@@ -24,6 +24,7 @@ export const VERSION = 1;
 
 export const DEFAULT_COLOR = '#16a34a';
 export const NOTE_MAX_LENGTH = 20000;
+export const STREAK_MODES = ['daily', 'weekly', 'monthly'];
 
 const EPOCH = new Date(0).toISOString();
 
@@ -58,6 +59,9 @@ export function normalizeDoc(input) {
         enabled: Boolean(h.reminder?.enabled),
         time: /^([01]\d|2[0-3]):[0-5]\d$/.test(h.reminder?.time) ? h.reminder.time : '08:00',
       },
+      streakMode: STREAK_MODES.includes(h.streakMode) ? h.streakMode : 'daily',
+      timesPerWeek: Number.isInteger(h.timesPerWeek) ? Math.min(7, Math.max(1, h.timesPerWeek)) : 7,
+      archived: Boolean(h.archived),
       createdAt: isStr(h.createdAt) ? h.createdAt : new Date(0).toISOString(),
       updatedAt: isStr(h.updatedAt) ? h.updatedAt : new Date(0).toISOString(),
       deleted: Boolean(h.deleted),

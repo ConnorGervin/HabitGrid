@@ -34,3 +34,33 @@ export const formatWeekRange = (monday) => {
   };
   return `${fmt(monday, false)} – ${fmt(sunday, true)}`;
 };
+
+export const startOfMonth = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
+
+export const formatMonth = (d) => d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+// Rows of seven (Monday to Sunday) covering the whole month. Days outside it are marked.
+export function monthRows(first) {
+  const start = mondayOf(first);
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+  const end = addDays(mondayOf(last), 6);
+  const days = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    days.push({ date: d, inMonth: d.getMonth() === first.getMonth() });
+  }
+  return Array.from({ length: days.length / 7 }, (_, i) => days.slice(i * 7, i * 7 + 7));
+}
+
+// Columns of seven (Monday to Sunday) covering a calendar year, for dot grids.
+// Days outside the year are null so the grid stays aligned.
+export function yearColumns(year) {
+  const jan1 = new Date(year, 0, 1);
+  const dec31 = new Date(year, 11, 31);
+  const start = mondayOf(jan1);
+  const end = addDays(mondayOf(dec31), 6);
+  const cells = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    cells.push(d.getFullYear() === year ? d : null);
+  }
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
