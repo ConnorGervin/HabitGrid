@@ -42,17 +42,18 @@ export default function WeekGrid({ doc, monday, onEdit }) {
                       aria-disabled={future || undefined}
                       aria-pressed={done}
                       aria-label={`${habit.name}, ${parseISO(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}`}
-                      className={`relative flex h-10 w-full items-center justify-center ${future ? 'cursor-not-allowed opacity-40' : 'active:scale-95'}`}
+                      className={`relative flex h-10 w-full items-center justify-center ${future ? 'cursor-not-allowed' : 'active:scale-95'}`}
                     >
                       <span
                         className={[
-                          'flex h-6 w-full items-center justify-center rounded-full',
-                          done ? '' : 'border border-dashed border-white/25',
+                          'flex items-center justify-center',
+                          future && !done ? 'h-6 w-6 rounded-full border-[1.5px] border-dashed border-white/40' : 'h-6 w-full rounded-full',
+                          !future && !done ? 'border border-dashed border-white/25' : '',
                           isToday && !done ? 'ring-1 ring-white/70' : '',
                         ].join(' ')}
                         style={done ? { backgroundColor: habit.color } : undefined}
                       >
-                        {done ? <Check /> : <span className="h-[2px] w-2.5 rounded bg-white/35" />}
+                        {done ? <Check /> : future ? null : <span className="h-[2px] w-2.5 rounded bg-white/35" />}
                       </span>
                       <span className="sr-only">{done ? 'done' : 'not done'}</span>
                     </button>
