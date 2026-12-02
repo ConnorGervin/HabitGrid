@@ -20,7 +20,7 @@ export default function HabitCard({ habit, subtitle, onClick, compact = false, c
   return (
     <section className="rounded-[22px] border border-white/[0.07] bg-[#0b0b0b] p-4">
       {onClick ? (
-        <button onClick={onClick} className="block w-full text-left" aria-label={`Edit ${habit.name}`}>
+        <button onClick={onClick} className="block w-full text-left">
           {Header}
         </button>
       ) : (

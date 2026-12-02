@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Dialog from './Dialog';
-import { addHabit, updateHabit, deleteHabit, setArchived } from '../lib/store';
+import ConfirmSheet from './ConfirmSheet';
+import { addHabit, updateHabit } from '../lib/store';
+import { archiveHabit, removeHabit } from '../lib/actions';
 
 export const PALETTE = ['#16a34a', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#f97316', '#eab308', '#64748b'];
 
@@ -18,6 +20,7 @@ export default function HabitEditor({ habit, onClose }) {
   const [timesPerWeek, setTimesPerWeek] = useState(habit?.timesPerWeek ?? 7);
   const [remind, setRemind] = useState(habit?.reminder?.enabled ?? false);
   const [time, setTime] = useState(habit?.reminder?.time ?? '08:00');
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const save = (e) => {
     e.preventDefault();
@@ -29,20 +32,19 @@ export default function HabitEditor({ habit, onClose }) {
   };
 
   const archive = () => {
-    setArchived(habit.id, true);
+    archiveHabit(habit);
     onClose();
   };
 
-  const remove = () => {
-    if (window.confirm(`Delete "${habit.name}"? It will be removed on all devices.`)) {
-      deleteHabit(habit.id);
-      onClose();
-    }
+  const confirmDelete = () => {
+    removeHabit(habit);
+    onClose();
   };
 
   const modeHint = MODES.find((m) => m.id === streakMode)?.hint;
 
   return (
+    <>
     <Dialog title={habit ? 'Edit habit' : 'New habit'} onClose={onClose}>
       <form onSubmit={save} className="space-y-5">
         <label className="block">
@@ -67,9 +69,10 @@ export default function HabitEditor({ habit, onClose }) {
                 onClick={() => setColor(c)}
                 aria-label={`Colour ${c}`}
                 aria-pressed={color === c}
-                className={`h-8 w-8 rounded-full ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0b0b0c]' : ''}`}
-                style={{ backgroundColor: c }}
-              />
+                className={`grid h-11 w-11 place-items-center rounded-full ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111]' : ''}`}
+              >
+                <span className="h-8 w-8 rounded-full" style={{ backgroundColor: c }} />
+              </button>
             ))}
           </div>
         </fieldset>
@@ -83,7 +86,7 @@ export default function HabitEditor({ habit, onClose }) {
                 type="button"
                 onClick={() => setStreakMode(m.id)}
                 aria-pressed={streakMode === m.id}
-                className={`rounded-lg py-1.5 text-sm ${streakMode === m.id ? 'bg-[#34c759] font-medium text-black' : 'text-[#8e8e93]'}`}
+                className={`min-h-[44px] rounded-lg text-sm ${streakMode === m.id ? 'bg-[#34c759] font-medium text-black' : 'text-[#c7c7cc]'}`}
               >
                 {m.label}
               </button>
@@ -98,21 +101,21 @@ export default function HabitEditor({ habit, onClose }) {
             <div className="text-xs text-[#8e8e93]">{timesPerWeek === 7 ? 'Every day' : `${timesPerWeek} day${timesPerWeek === 1 ? '' : 's'} a week`}</div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setTimesPerWeek((n) => Math.max(1, n - 1))} className="h-8 w-8 rounded-full bg-[#2c2c2e]" aria-label="Fewer times per week">−</button>
+            <button type="button" onClick={() => setTimesPerWeek((n) => Math.max(1, n - 1))} className="grid h-11 w-11 place-items-center rounded-full bg-[#2c2c2e]" aria-label="Fewer times per week">−</button>
             <span className="w-4 text-center tabular-nums">{timesPerWeek}</span>
-            <button type="button" onClick={() => setTimesPerWeek((n) => Math.min(7, n + 1))} className="h-8 w-8 rounded-full bg-[#2c2c2e]" aria-label="More times per week">+</button>
+            <button type="button" onClick={() => setTimesPerWeek((n) => Math.min(7, n + 1))} className="grid h-11 w-11 place-items-center rounded-full bg-[#2c2c2e]" aria-label="More times per week">+</button>
           </div>
         </div>
 
         <div className="rounded-xl bg-[#1c1c1e] p-3">
-          <label className="flex items-center justify-between gap-3">
+          <label className="flex min-h-[44px] items-center justify-between gap-3">
             <span className="text-sm font-medium">Remind me</span>
-            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="h-5 w-5 accent-[#34c759]" />
+            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="h-6 w-6 accent-[#34c759]" />
           </label>
           {remind && (
             <label className="mt-3 flex items-center justify-between gap-3">
-              <span className="text-sm text-[#8e8e93]">Every day at</span>
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="rounded-md bg-black px-2 py-1" />
+              <span className="text-sm text-[#c7c7cc]">Every day at</span>
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="min-h-[44px] rounded-md bg-black px-2" />
             </label>
           )}
           <p className="mt-2 text-xs text-[#8e8e93]">Reminders arrive as notifications once you turn them on in Settings. Nothing is sent for habits you've already ticked that day.</p>
@@ -121,18 +124,29 @@ export default function HabitEditor({ habit, onClose }) {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           {habit ? (
             <div className="flex gap-1">
-              <button type="button" onClick={archive} className="rounded-lg px-3 py-2 text-sm text-[#8e8e93] hover:bg-[#1c1c1e]">Archive</button>
-              <button type="button" onClick={remove} className="rounded-lg px-3 py-2 text-sm text-red-400 hover:bg-red-950/40">Delete</button>
+              <button type="button" onClick={archive} className="min-h-[44px] rounded-lg px-3 text-sm text-[#c7c7cc] hover:bg-[#1c1c1e]">Archive</button>
+              <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-[44px] rounded-lg px-3 text-sm text-red-400 hover:bg-red-950/40">Delete</button>
             </div>
           ) : <span />}
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-[#8e8e93] hover:bg-[#1c1c1e]">Cancel</button>
-            <button type="submit" disabled={!name.trim()} className="rounded-xl bg-[#34c759] px-4 py-2 text-sm font-medium text-black disabled:opacity-50">
+            <button type="button" onClick={onClose} className="min-h-[44px] rounded-lg px-4 text-sm text-[#c7c7cc] hover:bg-[#1c1c1e]">Cancel</button>
+            <button type="submit" disabled={!name.trim()} className="min-h-[44px] rounded-xl bg-[#34c759] px-4 text-sm font-semibold text-black disabled:opacity-50">
               Save
             </button>
           </div>
         </div>
       </form>
+
     </Dialog>
+    {confirmingDelete && (
+      <ConfirmSheet
+        title={`Delete "${habit.name}"?`}
+        message="It will be removed on all devices."
+        confirmLabel="Delete"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmingDelete(false)}
+      />
+    )}
+    </>
   );
 }

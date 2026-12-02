@@ -2,6 +2,7 @@ import { visibleHabits } from '../lib/store';
 import { isDone } from '../../shared/doc.js';
 import { streaks } from '../../shared/streak.js';
 import { yearColumns, todayISO, toISO } from '../lib/dates';
+import { streakText, plural } from '../lib/format';
 import HabitCard from './HabitCard';
 import DotGrid from './DotGrid';
 
@@ -13,13 +14,15 @@ export default function YearView({ doc, year }) {
 
   return (
     <div className="space-y-3">
+      <p className="px-1 text-xs text-[#8e8e93]">Each dot is a day. Filled dots are done.</p>
       {habits.map((habit) => {
         const { current } = streaks(doc.checks, habit, today);
         const doneDays = columns.flat().filter((d) => d && isDone(doc, habit.id, toISO(d))).length;
         return (
-          <HabitCard key={habit.id} habit={habit} subtitle={`🔥 ${current} · ${doneDays} days in ${year}`}>
+          <HabitCard key={habit.id} habit={habit} subtitle={`${streakText(current)} · ${plural(doneDays, 'day')} in ${year}`}>
             <DotGrid
               columns={columns}
+              label={`${habit.name}, ${doneDays} days done in ${year}`}
               cellColor={(iso) => {
                 if (iso > today) return null;
                 return isDone(doc, habit.id, iso) ? habit.color : `${habit.color}26`;

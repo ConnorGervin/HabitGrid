@@ -136,3 +136,14 @@ export const exportText = () => serializeDoc(doc);
 
 // Habits shown on the grids: not deleted and not archived.
 export const visibleHabits = (d = doc) => activeHabits(d).filter((h) => !h.archived);
+
+// Wipe the local copy only. Used after the server copy has been cleared.
+export function clearLocal() {
+  doc = emptyDoc();
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: the in-memory copy is already empty.
+  }
+  listeners.forEach((fn) => fn({ remote: true }));
+}

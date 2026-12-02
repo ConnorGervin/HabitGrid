@@ -108,3 +108,22 @@ test('reports GitHub status when GitHub keeps failing', async () => {
   assert.match(res.body.error, /will sync automatically/);
   assert.doesNotMatch(res.body.error, /\d{3}/);
 });
+
+test('reset rejects a wrong token', async () => {
+  const { default: handler } = await import('../api/reset.js');
+  const res = fakeRes();
+  await handler(req('POST', null, 'nope'), res);
+  assert.equal(res.statusCode, 401);
+});
+
+test('reset overwrites rather than merges, so deleted habits do not come back', async () => {
+  const { default: sync } = await import('../api/data.js');
+  const { default: reset } = await import('../api/reset.js');
+  await sync(req('PUT', { format: 'habitgrid', version: 1, habits: [habit('keep-me')], checks: [] }), fakeRes());
+  const res = fakeRes();
+  await reset(req('POST', null), res);
+  assert.equal(res.statusCode, 200);
+  const after = fakeRes();
+  await sync(req('GET'), after);
+  assert.deepEqual(after.body.habits, []);
+});

@@ -46,10 +46,10 @@ export default function NotesPanel({ note }) {
   };
 
   return (
-    <section className="mt-8" aria-label="Notes">
+    <section className="mt-8" aria-label="Notes for this week">
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold">Notes</h2>
-        <span className="text-xs text-slate-500" role="status">{pending ? 'Saving…' : 'Saved'}</span>
+        <h2 className="text-sm font-semibold">Notes for this week</h2>
+        <span className="text-xs text-[#94a3b8]" role="status">{pending ? 'Saving…' : 'Saved'}</span>
       </div>
       <textarea
         value={text}

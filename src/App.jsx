@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { getDoc, subscribe, visibleHabits } from './lib/store';
+import { getDoc, subscribe, visibleHabits, activeHabits, addHabit } from './lib/store';
 import { startSync, subscribeStatus, getStatus } from './lib/sync';
 import { refreshReminderDevice } from './lib/push';
 import { mondayOf, addDays, formatWeekRange, startOfMonth, formatMonth } from './lib/dates';
@@ -10,7 +10,12 @@ import StatisticsView from './components/StatisticsView';
 import NotesPanel from './components/NotesPanel';
 import HabitEditor from './components/HabitEditor';
 import SettingsDialog from './components/SettingsDialog';
+import ManageHabits from './components/ManageHabits';
+import EmptyState from './components/EmptyState';
+import Toaster from './components/Toaster';
 import TabBar from './components/TabBar';
+
+const NAV_BUTTON = 'grid min-h-[44px] min-w-[44px] place-items-center rounded-lg text-2xl text-[#c7c7cc] hover:text-white disabled:opacity-30';
 
 export default function App() {
   const doc = useSyncExternalStore(subscribe, getDoc);
@@ -20,6 +25,7 @@ export default function App() {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [editing, setEditing] = useState(null); // null | { habit? } – habit undefined means "new"
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(false);
 
   useEffect(() => {
     startSync();
@@ -30,6 +36,7 @@ export default function App() {
   const thisWeek = monday.getTime() === mondayOf(now).getTime();
   const thisMonth = month.getTime() === startOfMonth(now).getTime();
   const habitsVisible = visibleHabits(doc).length;
+  const archivedCount = activeHabits(doc).filter((h) => h.archived).length;
   const showNav = tab === 'week' || tab === 'month';
   const isCurrent = tab === 'month' ? thisMonth : thisWeek;
 
@@ -51,29 +58,31 @@ export default function App() {
     setTab(id);
   };
 
+  const suggest = (name, color) => addHabit({ name, color, reminder: { enabled: false, time: '08:00' } });
+
   const titles = { week: 'Week', month: 'Month', year: 'Year', stats: 'Statistics' };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))] font-[Lato,ui-sans-serif,system-ui,sans-serif]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))] font-[Lato,ui-sans-serif,system-ui,sans-serif] md:max-w-[960px] md:px-8 xl:max-w-[1100px]">
       <header className="flex items-center justify-between gap-3 pb-4">
-        {tab === 'stats' ? (
-          <button onClick={() => setTab('year')} className="flex items-center gap-1 text-[#8cc63f]" aria-label="Back to Year">
-            <span className="text-2xl leading-none">‹</span>
-            <span className="text-[15px]">Year</span>
-          </button>
-        ) : (
+        <div className="flex items-center gap-2">
+          {tab === 'stats' && (
+            <button onClick={() => setTab('year')} className="grid min-h-[44px] min-w-[44px] place-items-center text-2xl leading-none text-[#8cc63f]" aria-label="Back to Year">
+              ‹
+            </button>
+          )}
           <h1 className="text-[34px] font-semibold leading-none tracking-tight text-white">{titles[tab]}</h1>
-        )}
+        </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1">
           {tab === 'year' && (
-            <button onClick={() => setTab('stats')} className="text-[#8e8e93] hover:text-white" aria-label="Statistics">
+            <button onClick={() => setTab('stats')} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#8e8e93] hover:text-white" aria-label="Statistics">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
                 <path d="M6 20V11M12 20V5M18 20v-7" />
               </svg>
             </button>
           )}
-          <button onClick={() => setEditing({})} className="text-[#8e8e93] hover:text-white" aria-label="New habit">
+          <button onClick={() => setEditing({})} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#8e8e93] hover:text-white" aria-label="New habit">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" />
               <path d="M12 7.5v9M7.5 12h9" />
@@ -88,13 +97,13 @@ export default function App() {
 
       {showNav && (
         <nav className="mb-4 flex items-center justify-between" aria-label={tab === 'week' ? 'Week' : 'Month'}>
-          <button onClick={back} className="px-2 py-1 text-xl text-[#8e8e93] hover:text-white" aria-label={tab === 'week' ? 'Previous week' : 'Previous month'}>‹</button>
+          <button onClick={back} className={NAV_BUTTON} aria-label={tab === 'week' ? 'Previous week' : 'Previous month'}>‹</button>
           <div className="text-center">
             <div className="text-[15px] font-medium tabular-nums text-white">
               {tab === 'week' ? formatWeekRange(monday) : formatMonth(month)}
             </div>
             {!isCurrent && (
-              <button onClick={jumpToToday} className="text-xs text-[#8cc63f]">
+              <button onClick={jumpToToday} className="min-h-[44px] text-sm text-[#8cc63f]">
                 {tab === 'week' ? 'Back to this week' : 'Back to this month'}
               </button>
             )}
@@ -102,7 +111,7 @@ export default function App() {
           <button
             onClick={forward}
             disabled={isCurrent && tab === 'week'}
-            className="px-2 py-1 text-xl text-[#8e8e93] hover:text-white disabled:opacity-30"
+            className={NAV_BUTTON}
             aria-label={tab === 'week' ? 'Next week' : 'Next month'}
           >
             ›
@@ -111,25 +120,47 @@ export default function App() {
       )}
 
       <main className="flex-1">
-        {habitsVisible === 0 && tab !== 'stats' && (
-          <p className="py-16 text-center text-[#8e8e93]">No habits yet. Tap + to add one.</p>
-        )}
-
         {tab === 'week' && (
           <>
-            <WeekGrid doc={doc} monday={monday} onEdit={(habit) => setEditing({ habit })} />
-            <NotesPanel note={doc.notes} />
+            {habitsVisible === 0 ? (
+              <EmptyState onAdd={() => setEditing({})} onSuggest={suggest} />
+            ) : (
+              <WeekGrid doc={doc} monday={monday} onEdit={(habit) => setEditing({ habit })} />
+            )}
+            <div className="mt-8">
+              <NotesPanel note={doc.notes} />
+            </div>
           </>
         )}
-        {tab === 'month' && <MonthView doc={doc} month={month} />}
-        {tab === 'year' && <YearView doc={doc} year={now.getFullYear()} />}
+
+        {tab !== 'week' && tab !== 'stats' && habitsVisible === 0 && (
+          <p className="py-16 text-center text-[#c7c7cc]">No habits yet. Use Add habit to create your first one.</p>
+        )}
+        {tab === 'month' && habitsVisible > 0 && <MonthView doc={doc} month={month} />}
+        {tab === 'year' && habitsVisible > 0 && <YearView doc={doc} year={now.getFullYear()} />}
         {tab === 'stats' && <StatisticsView doc={doc} />}
+
+        {archivedCount > 0 && tab !== 'stats' && (
+          <button onClick={() => setManageOpen(true)} className="mt-6 min-h-[44px] w-full rounded-xl text-sm text-[#c7c7cc] hover:bg-white/5">
+            Archived habits ({archivedCount})
+          </button>
+        )}
       </main>
 
       <TabBar active={tab === 'stats' ? 'year' : tab} onChange={onTab} />
+      <Toaster />
 
       {editing && <HabitEditor habit={editing.habit} onClose={() => setEditing(null)} />}
-      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && (
+        <SettingsDialog
+          onClose={() => setSettingsOpen(false)}
+          onManageHabits={() => {
+            setSettingsOpen(false);
+            setManageOpen(true);
+          }}
+        />
+      )}
+      {manageOpen && <ManageHabits onClose={() => setManageOpen(false)} />}
     </div>
   );
 }

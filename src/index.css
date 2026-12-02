@@ -12,3 +12,10 @@ body {
   background: #000;
   min-height: 100dvh;
 }
+
+/* Visible keyboard focus everywhere: 2px white ring, 2px offset (well above 3:1 on black). */
+:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import Dialog from './Dialog';
-import { exportText, importJson } from '../lib/store';
+import ConfirmSheet from './ConfirmSheet';
+import { exportText, importJson, clearLocal } from '../lib/store';
 import { getSettings, saveSettings, syncNow } from '../lib/sync';
 import { pushSupported, enableReminders, disableReminders, getSubscription } from '../lib/push';
-import ManageHabits from './ManageHabits';
 
-export default function SettingsDialog({ onClose }) {
+const BUTTON = 'min-h-[44px] rounded-xl border border-white/15 px-4 text-sm font-medium text-white hover:bg-white/5 disabled:opacity-50';
+const NOTE = 'text-[#c7c7cc]';
+
+export default function SettingsDialog({ onClose, onManageHabits }) {
   const [token, setToken] = useState(getSettings().token);
   const [message, setMessage] = useState('');
   const [reminders, setReminders] = useState(null); // null = checking
-  const [managing, setManaging] = useState(false);
+  const [confirmingWipe, setConfirmingWipe] = useState(false);
   const fileRef = useRef(null);
   const hasVapid = Boolean(import.meta.env.VITE_VAPID_PUBLIC_KEY);
 
@@ -82,73 +85,111 @@ export default function SettingsDialog({ onClose }) {
     e.target.value = '';
   };
 
+  // Server first: if it fails, nothing is removed locally, so the user can retry.
+  const wipeEverything = async () => {
+    setConfirmingWipe(false);
+    setMessage('');
+    try {
+      const { token: syncToken } = getSettings();
+      if (syncToken) {
+        const res = await fetch('/api/reset', { method: 'POST', headers: { Authorization: `Bearer ${syncToken}` } });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.error || 'Could not clear the server copy. Nothing was deleted on this device.');
+        }
+      }
+      clearLocal();
+      window.location.reload();
+    } catch (err) {
+      setMessage(err.message);
+    }
+  };
+
   return (
+    <>
     <Dialog title="Settings" onClose={onClose}>
-      <div className="space-y-6 text-sm">
+      <div className="space-y-7 text-sm">
+        <p className="rounded-xl bg-[#1c1c1e] p-3 text-[#c7c7cc]">
+          Your habits are stored on this device. Syncing is optional. HabitGrid itself needs no account.
+        </p>
+
         <section className="space-y-2">
-          <h3 className="font-semibold">Sync between devices</h3>
-          <p className="text-slate-600 dark:text-slate-400">
-            Paste the sync token you set on the server (SYNC_TOKEN). Use the same token on every device. Leave empty to keep data on this device only.
+          <h3 className="font-semibold text-white">Sync with your other devices</h3>
+          <p className={NOTE}>
+            Enter the sync code from the person who set up your server. Use the same code on every device. Leave empty to keep data on this device only.
           </p>
           <div className="flex gap-2">
             <input
               type="password"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder="Sync token"
+              placeholder="Sync code"
+              aria-label="Sync code"
               autoComplete="off"
-              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-transparent px-3 py-2 dark:border-slate-700"
+              className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] px-3 outline-none focus:border-[#34c759]"
             />
-            <button onClick={saveToken} className="rounded-lg bg-emerald-600 px-3 py-2 font-medium text-white hover:bg-emerald-700">Save</button>
+            <button onClick={saveToken} className="min-h-[44px] rounded-xl bg-[#34c759] px-4 font-semibold text-black">Save</button>
           </div>
         </section>
 
         <section className="space-y-2">
-          <h3 className="font-semibold">Reminders</h3>
+          <h3 className="font-semibold text-white">Reminders</h3>
           {!pushSupported() ? (
-            <p className="text-slate-600 dark:text-slate-400">Notifications are not supported in this browser. On Android, use Chrome.</p>
+            <p className={NOTE}>Notifications are not supported in this browser. On Android, use Chrome.</p>
           ) : !hasVapid ? (
-            <p className="text-slate-600 dark:text-slate-400">Reminders are not configured on this deployment yet.</p>
+            <p className={NOTE}>Reminders are not configured on this deployment yet.</p>
           ) : (
-            <button
-              onClick={toggleReminders}
-              disabled={reminders === null}
-              className="rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:hover:bg-slate-800"
-            >
-              {reminders ? 'Turn off reminders on this device' : 'Turn on reminders on this device'}
-            </button>
-          )}
-          {pushSupported() && hasVapid && getSettings().token && (
-            <button
-              onClick={sendTest}
-              className="ml-2 rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-            >
-              Send test notification
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={toggleReminders} disabled={reminders === null} className={BUTTON}>
+                {reminders ? 'Turn off reminders on this device' : 'Turn on reminders on this device'}
+              </button>
+              {getSettings().token && (
+                <button onClick={sendTest} className={BUTTON}>Send test notification</button>
+              )}
+            </div>
           )}
         </section>
 
         <section className="space-y-2">
-          <h3 className="font-semibold">Habits</h3>
-          <p className="text-slate-600 dark:text-slate-400">Reorder your habits, or restore archived ones.</p>
-          <button onClick={() => setManaging(true)} className="rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Manage habits</button>
+          <h3 className="font-semibold text-white">Habits</h3>
+          <p className={NOTE}>Reorder your habits, or restore archived ones.</p>
+          <button onClick={onManageHabits} className={BUTTON}>Manage habits</button>
         </section>
 
         <section className="space-y-2">
-          <h3 className="font-semibold">Your data</h3>
-          <p className="text-slate-600 dark:text-slate-400">
+          <h3 className="font-semibold text-white">Your data</h3>
+          <p className={NOTE}>
             Everything is one plain JSON file. Download it as a backup, or import one from another device or an older backup.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button onClick={download} className="rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Download JSON</button>
-            <button onClick={() => fileRef.current?.click()} className="rounded-lg border border-slate-300 px-3 py-2 font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Import JSON</button>
+            <button onClick={download} className={BUTTON}>Download JSON</button>
+            <button onClick={() => fileRef.current?.click()} className={BUTTON}>Import JSON</button>
             <input ref={fileRef} type="file" accept="application/json,.json" onChange={importFile} className="hidden" />
+          </div>
+          <div className="rounded-xl border border-red-500/30 p-3">
+            <p className="text-[#c7c7cc]">
+              Delete all data removes your habits and notes on this device and on the server. It cannot be undone.
+            </p>
+            <button onClick={() => setConfirmingWipe(true)} className="mt-3 min-h-[44px] rounded-xl bg-red-500/20 px-4 font-medium text-red-300">
+              Delete all data
+            </button>
           </div>
         </section>
 
-        {managing && <ManageHabits onClose={() => setManaging(false)} />}
-        {message && <p role="status" className="rounded-lg bg-slate-100 p-3 dark:bg-slate-800">{message}</p>}
+        {message && <p role="status" className="rounded-xl bg-[#1c1c1e] p-3 text-[#c7c7cc]">{message}</p>}
       </div>
+
     </Dialog>
+      {confirmingWipe && (
+        <ConfirmSheet
+          title="Delete all data?"
+          message="This removes your data on this device and on the server. It cannot be undone."
+          confirmLabel="Delete all data"
+          typeToConfirm="DELETE"
+          onConfirm={wipeEverything}
+          onCancel={() => setConfirmingWipe(false)}
+        />
+      )}
+    </>
   );
 }

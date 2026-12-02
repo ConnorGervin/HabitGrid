@@ -124,5 +124,5 @@ export function yearStats(checks, habits, year, today) {
 
   const best = habits.reduce((acc, h) => Math.max(acc, streaks(checks, h, today).best), 0);
   const current = habits.reduce((acc, h) => Math.max(acc, streaks(checks, h, today).current), 0);
-  return { completedDays: done.length, completionRate, monthly, bestStreak: best, currentStreak: current };
+  return { completedDays: done.length, possibleDays: possible, completionRate, monthly, bestStreak: best, currentStreak: current };
 }
