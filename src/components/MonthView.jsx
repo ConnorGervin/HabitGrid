@@ -29,7 +29,7 @@ export default function MonthView({ doc, month }) {
                 return (
                   <button
                     key={iso}
-                    onClick={() => tickCell(habit, iso, done)}
+                    onClick={() => tickCell(habit, iso)}
                     disabled={disabled}
                     aria-disabled={future || undefined}
                     aria-pressed={done}

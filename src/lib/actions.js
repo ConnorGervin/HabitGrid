@@ -3,12 +3,9 @@
 import { toggleCheck, setArchived, deleteHabit, updateHabit } from './store';
 import { toast } from './toast';
 
-export function tickCell(habit, iso, wasDone) {
+// Ticking a day is quick to reverse by tapping again, so it doesn't show a toast.
+export function tickCell(habit, iso) {
   toggleCheck(habit.id, iso);
-  toast(wasDone ? 'Marked not done' : 'Marked done', {
-    actionLabel: 'Undo',
-    action: () => toggleCheck(habit.id, iso),
-  });
 }
 
 export function archiveHabit(habit) {

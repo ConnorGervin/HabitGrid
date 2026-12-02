@@ -37,7 +37,7 @@ export default function WeekGrid({ doc, monday, onEdit }) {
                   <div key={iso} className="flex flex-col items-stretch">
                     <span className={`pb-1 text-center text-xs ${isToday ? 'font-semibold text-white' : 'text-[#8e8e93]'}`}>{weekdayShort(d)}</span>
                     <button
-                      onClick={() => tickCell(habit, iso, done)}
+                      onClick={() => tickCell(habit, iso)}
                       disabled={future}
                       aria-disabled={future || undefined}
                       aria-pressed={done}
