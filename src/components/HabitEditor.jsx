@@ -21,6 +21,7 @@ export default function HabitEditor({ habit, onClose }) {
   const [name, setName] = useState(habit?.name ?? '');
   const [color, setColor] = useState(habit?.color ?? PALETTE[0]);
   const [streakMode, setStreakMode] = useState(habit?.streakMode ?? 'daily');
+  const [group, setGroup] = useState(habit?.group ?? '');
   const [timesPerWeek, setTimesPerWeek] = useState(habit?.timesPerWeek ?? 7);
   const [remind, setRemind] = useState(habit?.reminder?.enabled ?? false);
   const [time, setTime] = useState(habit?.reminder?.time ?? '08:00');
@@ -33,7 +34,7 @@ export default function HabitEditor({ habit, onClose }) {
     const cleanOptions = options
       .filter((o) => o.label.trim())
       .map((o) => ({ id: o.id, label: o.label.trim().slice(0, 20), icon: o.icon.trim().slice(0, 16) }));
-    const fields = { name: name.trim(), color, streakMode, timesPerWeek, options: cleanOptions, reminder: { enabled: remind, time } };
+    const fields = { name: name.trim(), color, streakMode, timesPerWeek, options: cleanOptions, group, reminder: { enabled: remind, time } };
     if (habit) updateHabit(habit.id, fields);
     else addHabit(fields);
     onClose();
@@ -119,6 +120,23 @@ export default function HabitEditor({ habit, onClose }) {
                 + Add option
               </button>
             )}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">Group</legend>
+          <div className="grid grid-cols-5 gap-1 rounded-[2px] bg-kitt-surface p-1">
+            {[['', 'None'], ['morning', 'Morning'], ['food', 'Food'], ['fitness', 'Fitness'], ['bedtime', 'Bedtime']].map(([key, label]) => (
+              <button
+                key={key || 'none'}
+                type="button"
+                onClick={() => setGroup(key)}
+                aria-pressed={group === key}
+                className={`min-h-[44px] rounded-[2px] px-1 text-[11px] ${group === key ? 'kitt-btn font-medium' : 'text-[#d9d0dd]'}`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </fieldset>
 

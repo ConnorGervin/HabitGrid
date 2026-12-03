@@ -175,3 +175,12 @@ test('export keeps to-dos and no longer writes notes', () => {
   assert.equal(parsed.todos[0].text, 'keep me');
   assert.equal('notes' in parsed, false);
 });
+
+test('habit group is kept when valid and cleared when unknown', () => {
+  const ok = normalizeDoc({ habits: [{ id: 'x', name: 'Water', group: 'food' }] });
+  assert.equal(ok.habits[0].group, 'food');
+  const bad = normalizeDoc({ habits: [{ id: 'y', name: 'Water', group: 'yearly' }] });
+  assert.equal(bad.habits[0].group, '');
+  const none = normalizeDoc({ habits: [{ id: 'z', name: 'Water' }] });
+  assert.equal(none.habits[0].group, '');
+});

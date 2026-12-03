@@ -3,6 +3,8 @@ import { isDone } from '../../shared/doc.js';
 import { streaks } from '../../shared/streak.js';
 import { yearColumns, todayISO, toISO } from '../lib/dates';
 import { streakText, plural } from '../lib/format';
+import GroupSection from './GroupSection';
+import { groupHabits } from '../../shared/groups.js';
 import HabitCard from './HabitCard';
 import DotGrid from './DotGrid';
 
@@ -15,7 +17,9 @@ export default function YearView({ doc, year }) {
   return (
     <div className="space-y-3">
       <p className="px-1 text-xs text-kitt-muted">Each dot is a day. Filled dots are done.</p>
-      {habits.map((habit) => {
+      {groupHabits(habits).map((section) => (
+        <GroupSection key={section.key} label={section.label} count={section.habits.length}>
+      {section.habits.map((habit) => {
         const { current } = streaks(doc.checks, habit, today);
         const doneDays = columns.flat().filter((d) => d && isDone(doc, habit.id, toISO(d))).length;
         return (
@@ -31,6 +35,8 @@ export default function YearView({ doc, year }) {
           </HabitCard>
         );
       })}
+        </GroupSection>
+      ))}
     </div>
   );
 }

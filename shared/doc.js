@@ -30,6 +30,8 @@ export const DEFAULT_COLOR = '#16a34a';
 export const NOTE_MAX_LENGTH = 20000; // cap for the legacy notes text
 export const TODO_MAX_TEXT = 200;
 export const TODO_MAX_ITEMS = 500;
+import { GROUP_KEYS } from './groups.js';
+
 export const STREAK_MODES = ['daily', 'weekly', 'monthly'];
 export const MAX_OPTIONS = 8;
 
@@ -85,6 +87,7 @@ export function normalizeDoc(input) {
       streakMode: STREAK_MODES.includes(h.streakMode) ? h.streakMode : 'daily',
       timesPerWeek: Number.isInteger(h.timesPerWeek) ? Math.min(7, Math.max(1, h.timesPerWeek)) : 7,
       options: normalizeOptions(h.options),
+      group: GROUP_KEYS.includes(h.group) ? h.group : '',
       archived: Boolean(h.archived),
       createdAt: isStr(h.createdAt) ? h.createdAt : new Date(0).toISOString(),
       updatedAt: isStr(h.updatedAt) ? h.updatedAt : new Date(0).toISOString(),

@@ -5,6 +5,8 @@ import { isDone } from '../../shared/doc.js';
 import { streaks } from '../../shared/streak.js';
 import { monthRows, formatShortMonth, todayISO, toISO } from '../lib/dates';
 import { streakText, optionLabel } from '../lib/format';
+import GroupSection from './GroupSection';
+import { groupHabits } from '../../shared/groups.js';
 import HabitCard from './HabitCard';
 import Check from './Check';
 import DayButton from './DayButton';
@@ -22,8 +24,10 @@ export default function MonthView({ doc, month }) {
 
   return (
     <>
+      {groupHabits(habits).map((section) => (
+        <GroupSection key={section.key} label={section.label} count={section.habits.length}>
       <div className="grid grid-cols-2 gap-3">
-        {habits.map((habit) => {
+        {section.habits.map((habit) => {
           const { current } = streaks(doc.checks, habit, today);
           const options = habit.options ?? [];
           return (
@@ -64,6 +68,8 @@ export default function MonthView({ doc, month }) {
           );
         })}
       </div>
+        </GroupSection>
+      ))}
       {sheet && <OptionSheet habit={sheet.habit} iso={sheet.iso} selected={sheet.selected} onClose={() => setSheet(null)} />}
     </>
   );

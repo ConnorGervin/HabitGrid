@@ -47,7 +47,7 @@ function commit(next, info = {}) {
 export const activeHabits = (d = doc) =>
   d.habits.filter((h) => !h.deleted).sort((a, b) => a.position - b.position);
 
-export function addHabit({ name, color, reminder, streakMode = 'daily', timesPerWeek = 7, options = [] }) {
+export function addHabit({ name, color, reminder, streakMode = 'daily', timesPerWeek = 7, options = [], group = '' }) {
   const position = activeHabits().reduce((max, h) => Math.max(max, h.position + 1), 0);
   const t = nowIso();
   const habit = {
@@ -59,6 +59,7 @@ export function addHabit({ name, color, reminder, streakMode = 'daily', timesPer
     streakMode,
     timesPerWeek,
     options,
+    group,
     archived: false,
     createdAt: t,
     updatedAt: t,

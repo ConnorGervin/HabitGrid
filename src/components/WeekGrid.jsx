@@ -5,6 +5,8 @@ import { isDone } from '../../shared/doc.js';
 import { streaks } from '../../shared/streak.js';
 import { weekDates, weekdayShort, toISO, todayISO, parseISO } from '../lib/dates';
 import { streakText, optionLabel } from '../lib/format';
+import GroupSection from './GroupSection';
+import { groupHabits } from '../../shared/groups.js';
 import HabitCard from './HabitCard';
 import Check from './Check';
 import DayButton from './DayButton';
@@ -22,7 +24,9 @@ export default function WeekGrid({ doc, monday, onEdit }) {
 
   return (
     <div className="space-y-3">
-      {habits.map((habit) => {
+      {groupHabits(habits).map((section) => (
+        <GroupSection key={section.key} label={section.label} count={section.habits.length}>
+      {section.habits.map((habit) => {
         const count = days.filter((d) => isDone(doc, habit.id, toISO(d))).length;
         const { current } = streaks(doc.checks, habit, today);
         const target = habit.timesPerWeek ?? 7;
@@ -79,6 +83,8 @@ export default function WeekGrid({ doc, monday, onEdit }) {
           </HabitCard>
         );
       })}
+        </GroupSection>
+      ))}
 
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1 text-xs text-kitt-muted">
         <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-white/80" /> Done</span>
