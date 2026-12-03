@@ -7,7 +7,7 @@ export default function Toaster() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex flex-col items-center gap-2 px-4" role="status" aria-live="polite">
       {items.map((t) => (
-        <div key={t.id} className="pointer-events-auto flex max-w-md items-center gap-4 rounded-2xl bg-kitt-raised py-3 pl-4 pr-3 text-sm text-white shadow-lg">
+        <div key={t.id} className="pointer-events-auto flex max-w-md items-center gap-4 rounded-[2px] bg-kitt-raised py-3 pl-4 pr-3 text-sm text-white shadow-lg">
           <span>{t.message}</span>
           {t.action && (
             <button
@@ -15,7 +15,7 @@ export default function Toaster() {
                 t.action();
                 dismissToast(t.id);
               }}
-              className="min-h-[40px] rounded-lg px-3 font-semibold text-kitt-red"
+              className="min-h-[40px] rounded-[2px] px-3 font-semibold text-kitt-red"
             >
               {t.actionLabel}
             </button>

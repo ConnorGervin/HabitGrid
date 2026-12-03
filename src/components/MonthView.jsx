@@ -48,7 +48,7 @@ export default function MonthView({ doc, month }) {
                       className={[
                         'relative grid aspect-square w-full place-items-center before:absolute before:-inset-[12px] before:content-[\'\']',
                         'rounded-full',
-                        future && c.inMonth && !done ? 'border-[1.5px] border-dashed border-white/40' : '',
+                        future && c.inMonth && !done ? 'border-[1.5px] border-dashed border-[rgba(255,34,34,0.55)]' : '',
                         done ? '' : c.inMonth && !future ? 'border border-dashed border-white/20' : c.inMonth ? '' : 'opacity-0',
                         disabled ? 'cursor-default' : 'active:scale-90',
                         iso === today && !done ? 'ring-1 ring-white/70' : '',

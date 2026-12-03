@@ -41,9 +41,9 @@ export default function TodoPanel({ doc }) {
           maxLength={200}
           placeholder="Add a to-do"
           aria-label="Add a to-do"
-          className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-kitt-line bg-kitt-surface px-3 outline-none focus:border-kitt-red"
+          className="min-h-[44px] min-w-0 flex-1 rounded-[2px] border border-kitt-line bg-kitt-surface px-3 outline-none focus:border-kitt-red"
         />
-        <button type="submit" disabled={!draft.trim()} className="min-h-[44px] rounded-xl bg-kitt-btn px-4 font-semibold text-black disabled:opacity-40">
+        <button type="submit" disabled={!draft.trim()} className="min-h-[44px] rounded-[2px] kitt-btn px-4 font-semibold disabled:opacity-40">
           Add
         </button>
       </form>
@@ -51,7 +51,7 @@ export default function TodoPanel({ doc }) {
       {items.length === 0 ? (
         <p className="py-2 text-sm text-[#d9d0dd]">Nothing to do yet. Add a to-do above.</p>
       ) : (
-        <ul className="divide-y divide-white/[0.07] rounded-2xl border border-kitt-line bg-kitt-card">
+        <ul className="divide-y divide-white/[0.07] kitt-card">
           {items.map((item) => (
             <li key={item.id} className="flex min-h-[44px] items-center gap-2 px-2">
               <input

@@ -5,7 +5,7 @@ import { exportText, importJson, clearLocal } from '../lib/store';
 import { getSettings, saveSettings, syncNow } from '../lib/sync';
 import { pushSupported, enableReminders, disableReminders, getSubscription } from '../lib/push';
 
-const BUTTON = 'min-h-[44px] rounded-xl border border-white/15 px-4 text-sm font-medium text-white hover:bg-white/5 disabled:opacity-50';
+const BUTTON = 'kitt-btn-outline min-h-[44px] px-4 text-[12px]';
 const NOTE = 'text-[#d9d0dd]';
 
 export default function SettingsDialog({ onClose, onManageHabits }) {
@@ -109,7 +109,7 @@ export default function SettingsDialog({ onClose, onManageHabits }) {
     <>
     <Dialog title="Settings" onClose={onClose}>
       <div className="space-y-7 text-sm">
-        <p className="rounded-xl bg-kitt-surface p-3 text-[#d9d0dd]">
+        <p className="rounded-[2px] bg-kitt-surface p-3 text-[#d9d0dd]">
           Your habits are stored on this device. Syncing is optional. HabitGrid itself needs no account.
         </p>
 
@@ -126,9 +126,9 @@ export default function SettingsDialog({ onClose, onManageHabits }) {
               placeholder="Sync code"
               aria-label="Sync code"
               autoComplete="off"
-              className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-kitt-line bg-kitt-surface px-3 outline-none focus:border-kitt-red"
+              className="min-h-[44px] min-w-0 flex-1 rounded-[2px] border border-kitt-line bg-kitt-surface px-3 outline-none focus:border-kitt-red"
             />
-            <button onClick={saveToken} className="min-h-[44px] rounded-xl bg-kitt-btn px-4 font-semibold text-black">Save</button>
+            <button onClick={saveToken} className="min-h-[44px] rounded-[2px] kitt-btn px-4 font-semibold">Save</button>
           </div>
         </section>
 
@@ -166,17 +166,17 @@ export default function SettingsDialog({ onClose, onManageHabits }) {
             <button onClick={() => fileRef.current?.click()} className={BUTTON}>Import JSON</button>
             <input ref={fileRef} type="file" accept="application/json,.json" onChange={importFile} className="hidden" />
           </div>
-          <div className="rounded-xl border border-red-500/30 p-3">
+          <div className="rounded-[2px] border border-red-500/30 p-3">
             <p className="text-[#d9d0dd]">
               Delete all data removes your habits and to-dos on this device and on the server. It cannot be undone.
             </p>
-            <button onClick={() => setConfirmingWipe(true)} className="mt-3 min-h-[44px] rounded-xl bg-red-500/20 px-4 font-medium text-red-300">
+            <button onClick={() => setConfirmingWipe(true)} className="mt-3 min-h-[44px] rounded-[2px] bg-red-500/20 px-4 font-medium text-red-300">
               Delete all data
             </button>
           </div>
         </section>
 
-        {message && <p role="status" className="rounded-xl bg-kitt-surface p-3 text-[#d9d0dd]">{message}</p>}
+        {message && <p role="status" className="rounded-[2px] bg-kitt-surface p-3 text-[#d9d0dd]">{message}</p>}
       </div>
 
     </Dialog>

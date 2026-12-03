@@ -19,16 +19,16 @@ export default function ConfirmSheet({ title, message, confirmLabel, onConfirm, 
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"
-              className="w-full rounded-xl border border-kitt-line bg-kitt-surface px-3 py-2.5 outline-none focus:border-kitt-red"
+              className="w-full rounded-[2px] border border-kitt-line bg-kitt-surface px-3 py-2.5 outline-none focus:border-kitt-red"
             />
           </label>
         )}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onCancel} className="min-h-[44px] rounded-xl px-4 text-[#d9d0dd] hover:bg-kitt-surface">Cancel</button>
+          <button onClick={onCancel} className="min-h-[44px] rounded-[2px] px-4 text-[#d9d0dd] hover:bg-kitt-surface">Cancel</button>
           <button
             onClick={onConfirm}
             disabled={!ready}
-            className="min-h-[44px] rounded-xl bg-red-500 px-4 font-semibold text-white disabled:opacity-40"
+            className="min-h-[44px] rounded-[2px] bg-red-500 px-4 font-semibold text-white disabled:opacity-40"
           >
             {confirmLabel}
           </button>

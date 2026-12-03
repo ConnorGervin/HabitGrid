@@ -8,7 +8,7 @@ import DotGrid from './DotGrid';
 
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
-// Year overview across all habits, four totals, and a monthly completions chart.
+// Year overview across all habits, four totals in digit boxes, and a monthly chart.
 export default function StatisticsView({ doc }) {
   const today = todayISO();
   const [year, setYear] = useState(new Date().getFullYear());
@@ -17,52 +17,78 @@ export default function StatisticsView({ doc }) {
   const columns = yearColumns(year);
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-[22px] border border-kitt-line bg-kitt-card px-2 py-2">
-        <button onClick={() => setYear((y) => y - 1)} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#d9d0dd] hover:text-white" aria-label="Previous year">‹</button>
-        <span className="font-medium tabular-nums">{year}</span>
-        <button onClick={() => setYear((y) => y + 1)} disabled={year >= new Date().getFullYear()} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#d9d0dd] hover:text-white disabled:opacity-30" aria-label="Next year">›</button>
+    <div className="space-y-5">
+      <div className="kitt-glow-wrap">
+        <div className="kitt-card flex items-center justify-between px-2 py-2">
+          <button onClick={() => setYear((y) => y - 1)} className="kitt-btn-outline min-h-[44px] min-w-[44px] px-0" aria-label="Previous year">‹</button>
+          <span className="font-display text-[15px] font-bold tracking-[0.2em] text-white">{year}</span>
+          <button onClick={() => setYear((y) => y + 1)} disabled={year >= new Date().getFullYear()} className="kitt-btn-outline min-h-[44px] min-w-[44px] px-0 disabled:opacity-30" aria-label="Next year">›</button>
+        </div>
       </div>
 
-      <section className="rounded-[22px] border border-kitt-line bg-kitt-card p-4">
-        <p className="mb-3 text-xs text-kitt-muted">Every habit, every day. Brighter means more habits done.</p>
-        <DotGrid
-          columns={columns}
-          label={`All habits, ${year}`}
-          cellColor={(iso) => {
-            if (iso > today) return null;
-            const ratio = habits.length ? habits.filter((h) => isDone(doc, h.id, iso)).length / habits.length : 0;
-            return ratio ? `rgba(255,34,34,${0.25 + ratio * 0.75})` : '#1a0a0a';
-          }}
-        />
-      </section>
+      <div className="kitt-glow-wrap">
+        <section className="kitt-card p-4">
+          <p className="kitt-eyebrow mb-3 text-[10px]">// All habits, every day</p>
+          <DotGrid
+            columns={columns}
+            label={`All habits, ${year}`}
+            cellColor={(iso) => {
+              if (iso > today) return null;
+              const ratio = habits.length ? habits.filter((h) => isDone(doc, h.id, iso)).length / habits.length : 0;
+              return ratio ? `rgba(255,34,34,${0.25 + ratio * 0.75})` : '#2a0c0c';
+            }}
+          />
+        </section>
+      </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <Stat label="Completed days" value={stats.completedDays} caption={plural(stats.completedDays, 'day')} />
         <Stat label="Completion rate" value={rateText(stats.completedDays, stats.possibleDays)} caption={`${stats.completedDays} of ${plural(stats.possibleDays, 'day')}`} />
         <Stat label="Current streak" value={stats.currentStreak} caption={plural(stats.currentStreak, 'day')} />
         <Stat label="Best streak" value={stats.bestStreak} caption={plural(stats.bestStreak, 'day')} />
       </div>
 
-      <section className="rounded-[22px] border border-kitt-line bg-kitt-card p-4">
-        <h2 className="mb-3 text-sm text-[#d9d0dd]">Monthly completions</h2>
-        <MonthlyChart values={stats.monthly} />
-      </section>
+      <div className="kitt-glow-wrap">
+        <section className="kitt-card p-4">
+          <p className="kitt-eyebrow mb-3 text-[10px]">// Monthly completions</p>
+          <MonthlyChart values={stats.monthly} />
+        </section>
+      </div>
     </div>
+  );
+}
+
+// Each character of the value in its own red digit box. Symbols (. and %) are set plainly.
+function Digits({ value }) {
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1" aria-hidden="true">
+      {String(value).split('').map((ch, i) =>
+        /[0-9]/.test(ch) ? (
+          <span key={i} className="kitt-digit">{ch}</span>
+        ) : (
+          <span key={i} className="px-0.5 font-display text-[22px] font-bold text-kitt-red kitt-glow">{ch}</span>
+        ),
+      )}
+    </span>
   );
 }
 
 function Stat({ label, value, caption }) {
   return (
-    <div className="rounded-[22px] border border-kitt-line bg-kitt-card p-4">
-      <div className="text-xs text-[#d9d0dd]">{label}</div>
-      <div className="mt-2 text-2xl font-semibold tabular-nums text-white">{value}</div>
-      <div className="mt-1 text-xs text-kitt-muted">{caption}</div>
+    <div className="kitt-glow-wrap">
+      <div className="kitt-card h-full p-4">
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-kitt-muted">{label}</div>
+        <div className="mt-3">
+          <Digits value={value} />
+          <span className="sr-only">{value}</span>
+        </div>
+        <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-kitt-muted">{caption}</div>
+      </div>
     </div>
   );
 }
 
-// Inline SVG area chart, no chart library.
+// Inline SVG area chart with a red glow, no chart library.
 function MonthlyChart({ values }) {
   const W = 300;
   const H = 120;
@@ -74,10 +100,10 @@ function MonthlyChart({ values }) {
   const baseline = `${x(0)},${H} ${points} ${x(11)},${H}`;
   return (
     <svg viewBox={`0 0 ${W} ${H + 18}`} className="w-full" role="img" aria-label={`Completions per month: ${values.join(', ')}`}>
-      <polygon points={baseline} fill="#ff2222" fillOpacity="0.25" />
-      <polyline points={points} fill="none" stroke="#ff2222" strokeWidth="2" strokeLinejoin="round" />
+      <polygon points={baseline} fill="#ff2222" fillOpacity="0.2" />
+      <polyline points={points} fill="none" stroke="#ff2222" strokeWidth="2" strokeLinejoin="round" style={{ filter: 'drop-shadow(0 0 4px #ff2222)' }} />
       {MONTHS.map((m, i) => (
-        <text key={i} x={x(i)} y={H + 14} fontSize="10" fill="#a99cb4" textAnchor="middle">{m}</text>
+        <text key={i} x={x(i)} y={H + 14} fontSize="10" fill="#a99cb4" textAnchor="middle" fontFamily="Space Mono, monospace">{m}</text>
       ))}
     </svg>
   );

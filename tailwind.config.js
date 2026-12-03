@@ -16,6 +16,7 @@ export default {
           amber: '#ffb020',
           text: '#f1edf4',
           muted: '#a99cb4',
+          dim: 'rgba(255,34,34,0.25)',
         },
       },
       fontFamily: {

@@ -63,7 +63,7 @@ export default function HabitEditor({ habit, onClose }) {
             onChange={(e) => setName(e.target.value)}
             maxLength={120}
             placeholder="e.g. Read 20 pages"
-            className="w-full rounded-xl border border-kitt-line bg-kitt-surface px-3 py-2.5 outline-none focus:border-kitt-red"
+            className="w-full rounded-[2px] border border-kitt-line bg-kitt-surface px-3 py-2.5 outline-none focus:border-kitt-red"
           />
         </label>
 
@@ -97,7 +97,7 @@ export default function HabitEditor({ habit, onClose }) {
                   maxLength={8}
                   placeholder="🏀"
                   onChange={(e) => setOptionsList(options.map((x) => (x.id === o.id ? { ...x, icon: e.target.value } : x)))}
-                  className="min-h-[44px] w-14 rounded-xl border border-kitt-line bg-kitt-surface text-center outline-none focus:border-kitt-red"
+                  className="min-h-[44px] w-14 rounded-[2px] border border-kitt-line bg-kitt-surface text-center outline-none focus:border-kitt-red"
                 />
                 <input
                   aria-label={`Option ${i + 1} name`}
@@ -105,7 +105,7 @@ export default function HabitEditor({ habit, onClose }) {
                   maxLength={20}
                   placeholder="e.g. Basketball"
                   onChange={(e) => setOptionsList(options.map((x) => (x.id === o.id ? { ...x, label: e.target.value } : x)))}
-                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-kitt-line bg-kitt-surface px-3 outline-none focus:border-kitt-red"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-[2px] border border-kitt-line bg-kitt-surface px-3 outline-none focus:border-kitt-red"
                 />
                 <button type="button" onClick={() => setOptionsList(options.filter((x) => x.id !== o.id))} className="grid min-h-[44px] min-w-[44px] place-items-center text-red-400" aria-label={`Remove option ${i + 1}`}>✕</button>
               </div>
@@ -114,7 +114,7 @@ export default function HabitEditor({ habit, onClose }) {
               <button
                 type="button"
                 onClick={() => setOptionsList([...options, { id: newOptionId(), label: '', icon: '' }])}
-                className="min-h-[44px] w-full rounded-xl border border-dashed border-white/25 text-sm text-[#d9d0dd] hover:bg-white/5"
+                className="min-h-[44px] w-full rounded-[2px] border border-dashed border-[rgba(255,34,34,0.45)] text-sm text-[#d9d0dd] hover:bg-white/5"
               >
                 + Add option
               </button>
@@ -124,14 +124,14 @@ export default function HabitEditor({ habit, onClose }) {
 
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Show streak</legend>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-kitt-surface p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-[2px] bg-kitt-surface p-1">
             {MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setStreakMode(m.id)}
                 aria-pressed={streakMode === m.id}
-                className={`min-h-[44px] rounded-lg text-sm ${streakMode === m.id ? 'bg-kitt-btn font-medium text-black' : 'text-[#d9d0dd]'}`}
+                className={`min-h-[44px] rounded-[2px] text-sm ${streakMode === m.id ? 'kitt-btn font-medium' : 'text-[#d9d0dd]'}`}
               >
                 {m.label}
               </button>
@@ -140,7 +140,7 @@ export default function HabitEditor({ habit, onClose }) {
           <p className="mt-2 text-xs text-kitt-muted">{modeHint}</p>
         </fieldset>
 
-        <div className="flex items-center justify-between rounded-xl bg-kitt-surface p-3">
+        <div className="flex items-center justify-between rounded-[2px] bg-kitt-surface p-3">
           <div>
             <div className="text-sm font-medium">Times per week</div>
             <div className="text-xs text-kitt-muted">{timesPerWeek === 7 ? 'Every day' : `${timesPerWeek} day${timesPerWeek === 1 ? '' : 's'} a week`}</div>
@@ -152,7 +152,7 @@ export default function HabitEditor({ habit, onClose }) {
           </div>
         </div>
 
-        <div className="rounded-xl bg-kitt-surface p-3">
+        <div className="rounded-[2px] bg-kitt-surface p-3">
           <label className="flex min-h-[44px] items-center justify-between gap-3">
             <span className="text-sm font-medium">Remind me</span>
             <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="h-6 w-6 accent-kitt-red" />
@@ -169,13 +169,13 @@ export default function HabitEditor({ habit, onClose }) {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           {habit ? (
             <div className="flex gap-1">
-              <button type="button" onClick={archive} className="min-h-[44px] rounded-lg px-3 text-sm text-[#d9d0dd] hover:bg-kitt-surface">Archive</button>
-              <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-[44px] rounded-lg px-3 text-sm text-red-400 hover:bg-red-950/40">Delete</button>
+              <button type="button" onClick={archive} className="min-h-[44px] rounded-[2px] px-3 text-sm text-[#d9d0dd] hover:bg-kitt-surface">Archive</button>
+              <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-[44px] rounded-[2px] px-3 text-sm text-red-400 hover:bg-red-950/40">Delete</button>
             </div>
           ) : <span />}
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="min-h-[44px] rounded-lg px-4 text-sm text-[#d9d0dd] hover:bg-kitt-surface">Cancel</button>
-            <button type="submit" disabled={!name.trim()} className="min-h-[44px] rounded-xl bg-kitt-btn px-4 text-sm font-semibold text-black disabled:opacity-50">
+            <button type="button" onClick={onClose} className="min-h-[44px] rounded-[2px] px-4 text-sm text-[#d9d0dd] hover:bg-kitt-surface">Cancel</button>
+            <button type="submit" disabled={!name.trim()} className="min-h-[44px] rounded-[2px] kitt-btn px-4 text-sm font-semibold disabled:opacity-50">
               Save
             </button>
           </div>

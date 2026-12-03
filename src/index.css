@@ -13,75 +13,235 @@ body {
   color: #f1edf4;
   min-height: 100dvh;
   font-family: 'Rajdhani', sans-serif;
-  font-size: 17px;
+  font-size: 18px;
+  line-height: 1.5;
   letter-spacing: 0.01em;
 }
 
+/* Backdrop: a faint red grid with soft red glows in two corners. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60% 50% at 0% 0%, rgba(255, 34, 34, 0.14), transparent 70%),
+    radial-gradient(50% 45% at 100% 100%, rgba(255, 34, 34, 0.12), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 34, 34, 0.05) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgba(255, 34, 34, 0.05) 0 1px, transparent 1px 48px);
+}
+
+/* Scanlines over everything. Ignores clicks. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+
+#root {
+  position: relative;
+  z-index: 2;
+}
+
 h1,
-h2 {
+h2,
+h3 {
   font-family: 'Orbitron', monospace;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
-button {
-  font-family: 'Rajdhani', sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-weight: 600;
-}
-
-/* Visible keyboard focus everywhere: 2px red ring, 2px offset (high contrast on black). */
+/* Visible keyboard focus everywhere: 2px red ring, 2px offset. */
 :focus-visible {
   outline: 2px solid #ff2222;
   outline-offset: 2px;
   border-radius: 2px;
 }
 
-/* Angular KITT cards: square corners with cut top-left and bottom-right corners. */
+/* ---- Glows and text ---- */
+.kitt-glow {
+  text-shadow: 0 0 10px #ff2222, 0 0 20px #ff2222, 0 0 40px #cc1111;
+}
+.kitt-glow-box {
+  box-shadow: 0 0 10px rgba(255, 34, 34, 0.3), 0 0 30px rgba(255, 34, 34, 0.1), inset 0 0 20px rgba(255, 34, 34, 0.05);
+}
+/* clip-path would cut off a box-shadow, so cards glow through a wrapper's drop-shadow. */
+.kitt-glow-wrap {
+  filter: drop-shadow(0 0 14px rgba(255, 34, 34, 0.22));
+}
+
+/* ---- Cards: angular, with cut top-left and bottom-right corners ---- */
 .kitt-card {
-  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
-  box-shadow: inset 0 0 22px rgba(255, 34, 34, 0.06), 0 0 18px rgba(255, 34, 34, 0.08);
+  position: relative;
+  background: linear-gradient(145deg, #1c0909, #0c0303);
+  border: 1px solid rgba(255, 34, 34, 0.25);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  box-shadow: inset 0 0 24px rgba(255, 34, 34, 0.05);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .kitt-lift:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 34, 34, 0.6);
+  }
+  .kitt-glow-wrap:hover {
+    filter: drop-shadow(0 10px 30px rgba(255, 34, 34, 0.25)) drop-shadow(0 0 20px rgba(255, 34, 34, 0.15));
+  }
 }
 
-/* Faint scanlines over the whole screen. Sits under dialogs and the tab bar, and ignores clicks. */
-body::after {
-  content: '';
+/* Callout: a red left rule with a faint red wash, as in the reference's "project genesis" box. */
+.kitt-callout {
+  border-left: 3px solid #ff2222;
+  background: linear-gradient(90deg, rgba(255, 34, 34, 0.14), rgba(255, 34, 34, 0.02) 70%, transparent);
+  padding: 14px 18px;
+}
+
+/* Eyebrow label: small monospace caps, red. */
+.kitt-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: #ff2222;
+}
+
+/* One digit in a red-bordered box, for big numbers. */
+.kitt-digit {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 46px;
+  padding: 0 4px;
+  border: 1px solid #ff2222;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  font-size: 26px;
+  color: #ff2222;
+  text-shadow: 0 0 10px #ff2222;
+  box-shadow: 0 0 12px rgba(255, 34, 34, 0.25), inset 0 0 12px rgba(255, 34, 34, 0.08);
+}
+
+/* ---- Buttons ---- */
+.kitt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(180deg, #e51d1d, #b00d12);
+  border: 1px solid rgba(255, 90, 90, 0.5);
+  border-radius: 2px;
+  box-shadow: 0 0 18px rgba(255, 34, 34, 0.3);
+  transition: box-shadow 0.25s ease, filter 0.25s ease;
+}
+.kitt-btn:hover:not(:disabled) {
+  box-shadow: 0 0 26px rgba(255, 34, 34, 0.55);
+  filter: brightness(1.08);
+}
+.kitt-btn:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+}
+.kitt-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  background: transparent;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.kitt-btn-outline:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+.kitt-btn-red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Orbitron', monospace;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff2222;
+  border: 1px solid #ff2222;
+  border-radius: 2px;
+  background: transparent;
+  transition: box-shadow 0.25s ease;
+}
+.kitt-btn-red:hover:not(:disabled) {
+  box-shadow: 0 0 18px rgba(255, 34, 34, 0.35);
+}
+
+/* ---- Bars: the top progress line and the scanner under the header ---- */
+.kitt-topbar {
   position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  background: linear-gradient(90deg, #ff2222, #ff6666 50%, #ff2222);
+  box-shadow: 0 0 16px #ff2222;
 }
 
-/* KITT scanner: a red bar that sweeps left and right under the header. */
 .kitt-scanner {
   position: relative;
-  height: 2px;
-  width: 100%;
+  height: 4px;
   overflow: hidden;
-  background: rgba(255, 34, 34, 0.12);
+  background: #1a0000;
 }
-.kitt-scanner::before {
+.kitt-scanner::after {
   content: '';
   position: absolute;
   top: 0;
-  left: 0;
-  width: 22%;
+  left: -20%;
+  width: 20%;
   height: 100%;
-  transform: translateX(0);
-  background: #ff2222;
-  box-shadow: 0 0 10px 2px rgba(255, 34, 34, 0.8), 0 0 22px 4px rgba(255, 34, 34, 0.4);
-  animation: kitt-sweep 2.2s ease-in-out infinite alternate;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), #ff2222, #ff6666, #ff2222, rgba(0, 0, 0, 0));
+  box-shadow: 0 0 12px rgba(255, 34, 34, 0.8);
+  animation: kitt-scan 2s ease-in-out infinite alternate;
 }
-@keyframes kitt-sweep {
-  from { transform: translateX(0); }
-  to { transform: translateX(354.5%); } /* (100% - 22%) / 22% of the bar's own width */
+@keyframes kitt-scan {
+  from { left: -20%; }
+  to { left: 100%; }
 }
 
+/* ---- Tab bar ---- */
+.kitt-tabbar {
+  background: rgba(10, 0, 0, 0.92);
+  border-top: 1px solid rgba(255, 34, 34, 0.5);
+  box-shadow: 0 -8px 30px rgba(255, 34, 34, 0.12);
+  backdrop-filter: blur(10px);
+}
+
+/* Reduced motion: no sweeping scanner, no lift, no pulsing. */
 @media (prefers-reduced-motion: reduce) {
-  .kitt-scanner::before {
+  .kitt-scanner::after {
     animation: none;
-    left: 39%;
+    left: 40%;
+  }
+  .kitt-card,
+  .kitt-btn,
+  .kitt-btn-outline,
+  .kitt-btn-red {
+    transition: none;
   }
 }

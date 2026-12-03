@@ -57,8 +57,8 @@ export default function WeekGrid({ doc, monday, onEdit }) {
                       <span
                         className={[
                           'flex items-center justify-center overflow-hidden',
-                          future && !done ? 'h-6 w-6 rounded-full border-[1.5px] border-dashed border-white/40' : 'h-6 w-full rounded-full',
-                          !future && !done ? 'border border-dashed border-white/25' : '',
+                          future && !done ? 'h-6 w-6 rounded-full border-[1.5px] border-dashed border-[rgba(255,34,34,0.55)]' : 'h-6 w-full rounded-full',
+                          !future && !done ? 'border border-dashed border-[rgba(255,34,34,0.45)]' : '',
                           isToday && !done ? 'ring-1 ring-white/70' : '',
                         ].join(' ')}
                         style={done ? { backgroundColor: habit.color, boxShadow: `0 0 12px ${habit.color}aa` } : undefined}
@@ -83,7 +83,7 @@ export default function WeekGrid({ doc, monday, onEdit }) {
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1 text-xs text-kitt-muted">
         <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-white/80" /> Done</span>
         <span className="inline-flex items-center gap-1"><span className="inline-block h-[2px] w-2.5 bg-white/50" /> Missed</span>
-        <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full border border-dashed border-white/40" /> Upcoming</span>
+        <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full border border-dashed border-[rgba(255,34,34,0.55)]" /> Upcoming</span>
         <span>🔥 Current streak in days</span>
       </p>
 
