@@ -41,7 +41,9 @@ export default function App() {
   const thisMonth = month.getTime() === startOfMonth(now).getTime();
   const habitsVisible = visibleHabits(doc).length;
   const archivedCount = activeHabits(doc).filter((h) => h.archived).length;
-  const tracked = new Set(doc.checks.filter((c) => c.done).map((c) => c.date)).size;
+  // Days with a completed tick on a habit you can still see (not deleted or archived).
+  const visibleIds = new Set(visibleHabits(doc).map((h) => h.id));
+  const tracked = new Set(doc.checks.filter((c) => c.done && visibleIds.has(c.habit)).map((c) => c.date)).size;
   const todos = visibleTodos(doc);
   const openTodos = todos.filter((t) => !t.done).length;
   const doneTodos = todos.length - openTodos;
