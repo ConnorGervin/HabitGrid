@@ -117,7 +117,7 @@ export default function App() {
 
         <section aria-label="Page title" className="mb-6">
           <p className="kitt-eyebrow mb-2">{eyebrow}</p>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex min-h-[44px] items-center justify-between gap-3">
             <h1 className="font-display text-[34px] font-bold uppercase leading-none tracking-[0.04em] text-white">
               {TITLES[tab][0]} <span className="text-kitt-red kitt-glow">{TITLES[tab][1]}</span>
             </h1>
