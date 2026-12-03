@@ -2,7 +2,7 @@
 export default function StreakPill({ value, label }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1c1c1e] px-2.5 py-1 text-sm font-medium tabular-nums text-white"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-kitt-surface px-2.5 py-1 text-sm font-medium tabular-nums text-white"
       title={label}
       aria-label={label ? `${label}: ${value}` : `Streak ${value}`}
     >

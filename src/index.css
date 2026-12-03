@@ -9,13 +9,79 @@
 
 html,
 body {
-  background: #000;
+  background: #0a0000;
+  color: #f1edf4;
   min-height: 100dvh;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 17px;
+  letter-spacing: 0.01em;
 }
 
-/* Visible keyboard focus everywhere: 2px white ring, 2px offset (well above 3:1 on black). */
+h1,
+h2 {
+  font-family: 'Orbitron', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+button {
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Visible keyboard focus everywhere: 2px red ring, 2px offset (high contrast on black). */
 :focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid #ff2222;
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 2px;
+}
+
+/* Angular KITT cards: square corners with cut top-left and bottom-right corners. */
+.kitt-card {
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  box-shadow: inset 0 0 22px rgba(255, 34, 34, 0.06), 0 0 18px rgba(255, 34, 34, 0.08);
+}
+
+/* Faint scanlines over the whole screen. Sits under dialogs and the tab bar, and ignores clicks. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+}
+
+/* KITT scanner: a red bar that sweeps left and right under the header. */
+.kitt-scanner {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  overflow: hidden;
+  background: rgba(255, 34, 34, 0.12);
+}
+.kitt-scanner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22%;
+  height: 100%;
+  transform: translateX(0);
+  background: #ff2222;
+  box-shadow: 0 0 10px 2px rgba(255, 34, 34, 0.8), 0 0 22px 4px rgba(255, 34, 34, 0.4);
+  animation: kitt-sweep 2.2s ease-in-out infinite alternate;
+}
+@keyframes kitt-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(354.5%); } /* (100% - 22%) / 22% of the bar's own width */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kitt-scanner::before {
+    animation: none;
+    left: 39%;
+  }
 }

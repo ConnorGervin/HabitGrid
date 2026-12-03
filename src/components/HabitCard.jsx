@@ -12,13 +12,13 @@ export default function HabitCard({ habit, subtitle, onClick, compact = false, c
       </span>
       <div className="min-w-0 flex-1">
         <div className={`truncate font-semibold text-white ${compact ? 'text-[14px]' : 'text-[15px]'}`}>{habit.name}</div>
-        {subtitle && <div className="truncate text-[12px] text-[#8e8e93]">{subtitle}</div>}
+        {subtitle && <div className="truncate text-[12px] text-kitt-muted">{subtitle}</div>}
       </div>
     </div>
   );
 
   return (
-    <section className="rounded-[22px] border border-white/[0.07] bg-[#0b0b0b] p-4">
+    <section className="kitt-card border border-kitt-line bg-kitt-card p-4">
       {onClick ? (
         <button onClick={onClick} className="block w-full text-left">
           {Header}

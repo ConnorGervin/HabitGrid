@@ -8,7 +8,7 @@ const TABS = [
 
 export default function TabBar({ active, onChange }) {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-black/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-kitt-line bg-black/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
       <ul className="mx-auto flex max-w-md justify-around md:max-w-[960px] xl:max-w-[1100px]">
         {TABS.map((t) => {
           const on = active === t.id;
@@ -17,7 +17,7 @@ export default function TabBar({ active, onChange }) {
               <button
                 onClick={() => onChange(t.id)}
                 aria-current={on ? 'page' : undefined}
-                className={`flex min-h-[48px] min-w-[4.5rem] flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium ${on ? 'text-[#8cc63f]' : 'text-[#8e8e93]'}`}
+                className={`flex min-h-[48px] min-w-[4.5rem] flex-col items-center justify-center gap-1 px-3 py-2 text-xs font-medium ${on ? 'text-kitt-red' : 'text-kitt-muted'}`}
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {t.icon}

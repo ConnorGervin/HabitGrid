@@ -45,7 +45,7 @@ export default function WeekGrid({ doc, monday, onEdit }) {
                 const label = optionLabel(selected, options);
                 return (
                   <div key={iso} className="flex flex-col items-stretch">
-                    <span className={`pb-1 text-center text-xs ${isToday ? 'font-semibold text-white' : 'text-[#8e8e93]'}`}>{weekdayShort(d)}</span>
+                    <span className={`pb-1 text-center text-xs ${isToday ? 'font-semibold text-white' : 'text-kitt-muted'}`}>{weekdayShort(d)}</span>
                     <DayButton
                       onTap={() => tickCell(habit, iso, selected)}
                       onLong={options.length ? () => setSheet({ habit, iso, selected }) : undefined}
@@ -61,7 +61,7 @@ export default function WeekGrid({ doc, monday, onEdit }) {
                           !future && !done ? 'border border-dashed border-white/25' : '',
                           isToday && !done ? 'ring-1 ring-white/70' : '',
                         ].join(' ')}
-                        style={done ? { backgroundColor: habit.color } : undefined}
+                        style={done ? { backgroundColor: habit.color, boxShadow: `0 0 12px ${habit.color}aa` } : undefined}
                       >
                         {picked.length > 0 ? (
                           <span className="flex items-center gap-px text-[11px] leading-none" aria-hidden="true">
@@ -80,7 +80,7 @@ export default function WeekGrid({ doc, monday, onEdit }) {
         );
       })}
 
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1 text-xs text-[#8e8e93]">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1 text-xs text-kitt-muted">
         <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-white/80" /> Done</span>
         <span className="inline-flex items-center gap-1"><span className="inline-block h-[2px] w-2.5 bg-white/50" /> Missed</span>
         <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full border border-dashed border-white/40" /> Upcoming</span>

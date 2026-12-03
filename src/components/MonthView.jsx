@@ -44,7 +44,7 @@ export default function MonthView({ doc, month }) {
                       disabled={disabled}
                       ariaPressed={done}
                       ariaLabel={`${habit.name}, ${c.date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}${label ? `, ${label}` : ''}`}
-                      style={done ? { backgroundColor: habit.color } : undefined}
+                      style={done ? { backgroundColor: habit.color, boxShadow: `0 0 8px ${habit.color}aa` } : undefined}
                       className={[
                         'relative grid aspect-square w-full place-items-center before:absolute before:-inset-[12px] before:content-[\'\']',
                         'rounded-full',

@@ -14,7 +14,7 @@ export default function YearView({ doc, year }) {
 
   return (
     <div className="space-y-3">
-      <p className="px-1 text-xs text-[#8e8e93]">Each dot is a day. Filled dots are done.</p>
+      <p className="px-1 text-xs text-kitt-muted">Each dot is a day. Filled dots are done.</p>
       {habits.map((habit) => {
         const { current } = streaks(doc.checks, habit, today);
         const doneDays = columns.flat().filter((d) => d && isDone(doc, habit.id, toISO(d))).length;

@@ -18,21 +18,21 @@ export default function StatisticsView({ doc }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-[22px] border border-white/[0.07] bg-[#0b0b0b] px-2 py-2">
-        <button onClick={() => setYear((y) => y - 1)} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#c7c7cc] hover:text-white" aria-label="Previous year">‹</button>
+      <div className="flex items-center justify-between rounded-[22px] border border-kitt-line bg-kitt-card px-2 py-2">
+        <button onClick={() => setYear((y) => y - 1)} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#d9d0dd] hover:text-white" aria-label="Previous year">‹</button>
         <span className="font-medium tabular-nums">{year}</span>
-        <button onClick={() => setYear((y) => y + 1)} disabled={year >= new Date().getFullYear()} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#c7c7cc] hover:text-white disabled:opacity-30" aria-label="Next year">›</button>
+        <button onClick={() => setYear((y) => y + 1)} disabled={year >= new Date().getFullYear()} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#d9d0dd] hover:text-white disabled:opacity-30" aria-label="Next year">›</button>
       </div>
 
-      <section className="rounded-[22px] border border-white/[0.07] bg-[#0b0b0b] p-4">
-        <p className="mb-3 text-xs text-[#8e8e93]">Every habit, every day. Brighter means more habits done.</p>
+      <section className="rounded-[22px] border border-kitt-line bg-kitt-card p-4">
+        <p className="mb-3 text-xs text-kitt-muted">Every habit, every day. Brighter means more habits done.</p>
         <DotGrid
           columns={columns}
           label={`All habits, ${year}`}
           cellColor={(iso) => {
             if (iso > today) return null;
             const ratio = habits.length ? habits.filter((h) => isDone(doc, h.id, iso)).length / habits.length : 0;
-            return ratio ? `rgba(52,199,89,${0.25 + ratio * 0.75})` : '#1c1c1e';
+            return ratio ? `rgba(255,34,34,${0.25 + ratio * 0.75})` : '#1a0a0a';
           }}
         />
       </section>
@@ -44,8 +44,8 @@ export default function StatisticsView({ doc }) {
         <Stat label="Best streak" value={stats.bestStreak} caption={plural(stats.bestStreak, 'day')} />
       </div>
 
-      <section className="rounded-[22px] border border-white/[0.07] bg-[#0b0b0b] p-4">
-        <h2 className="mb-3 text-sm text-[#c7c7cc]">Monthly completions</h2>
+      <section className="rounded-[22px] border border-kitt-line bg-kitt-card p-4">
+        <h2 className="mb-3 text-sm text-[#d9d0dd]">Monthly completions</h2>
         <MonthlyChart values={stats.monthly} />
       </section>
     </div>
@@ -54,10 +54,10 @@ export default function StatisticsView({ doc }) {
 
 function Stat({ label, value, caption }) {
   return (
-    <div className="rounded-[22px] border border-white/[0.07] bg-[#0b0b0b] p-4">
-      <div className="text-xs text-[#c7c7cc]">{label}</div>
+    <div className="rounded-[22px] border border-kitt-line bg-kitt-card p-4">
+      <div className="text-xs text-[#d9d0dd]">{label}</div>
       <div className="mt-2 text-2xl font-semibold tabular-nums text-white">{value}</div>
-      <div className="mt-1 text-xs text-[#8e8e93]">{caption}</div>
+      <div className="mt-1 text-xs text-kitt-muted">{caption}</div>
     </div>
   );
 }
@@ -74,10 +74,10 @@ function MonthlyChart({ values }) {
   const baseline = `${x(0)},${H} ${points} ${x(11)},${H}`;
   return (
     <svg viewBox={`0 0 ${W} ${H + 18}`} className="w-full" role="img" aria-label={`Completions per month: ${values.join(', ')}`}>
-      <polygon points={baseline} fill="#34c759" fillOpacity="0.25" />
-      <polyline points={points} fill="none" stroke="#34c759" strokeWidth="2" strokeLinejoin="round" />
+      <polygon points={baseline} fill="#ff2222" fillOpacity="0.25" />
+      <polyline points={points} fill="none" stroke="#ff2222" strokeWidth="2" strokeLinejoin="round" />
       {MONTHS.map((m, i) => (
-        <text key={i} x={x(i)} y={H + 14} fontSize="10" fill="#8e8e93" textAnchor="middle">{m}</text>
+        <text key={i} x={x(i)} y={H + 14} fontSize="10" fill="#a99cb4" textAnchor="middle">{m}</text>
       ))}
     </svg>
   );

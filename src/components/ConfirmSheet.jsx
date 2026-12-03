@@ -9,7 +9,7 @@ export default function ConfirmSheet({ title, message, confirmLabel, onConfirm, 
   return (
     <Dialog title={title} onClose={onCancel}>
       <div className="space-y-4">
-        <p className="text-sm text-[#c7c7cc]">{message}</p>
+        <p className="text-sm text-[#d9d0dd]">{message}</p>
         {typeToConfirm && (
           <label className="block">
             <span className="mb-1 block text-sm">
@@ -19,12 +19,12 @@ export default function ConfirmSheet({ title, message, confirmLabel, onConfirm, 
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"
-              className="w-full rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] px-3 py-2.5 outline-none focus:border-[#34c759]"
+              className="w-full rounded-xl border border-kitt-line bg-kitt-surface px-3 py-2.5 outline-none focus:border-kitt-red"
             />
           </label>
         )}
         <div className="flex justify-end gap-2 pt-1">
-          <button onClick={onCancel} className="min-h-[44px] rounded-xl px-4 text-[#c7c7cc] hover:bg-[#1c1c1e]">Cancel</button>
+          <button onClick={onCancel} className="min-h-[44px] rounded-xl px-4 text-[#d9d0dd] hover:bg-kitt-surface">Cancel</button>
           <button
             onClick={onConfirm}
             disabled={!ready}

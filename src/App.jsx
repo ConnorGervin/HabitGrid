@@ -15,7 +15,7 @@ import EmptyState from './components/EmptyState';
 import Toaster from './components/Toaster';
 import TabBar from './components/TabBar';
 
-const NAV_BUTTON = 'grid min-h-[44px] min-w-[44px] place-items-center rounded-lg text-2xl text-[#c7c7cc] hover:text-white disabled:opacity-30';
+const NAV_BUTTON = 'grid min-h-[44px] min-w-[44px] place-items-center rounded-lg text-2xl text-[#d9d0dd] hover:text-white disabled:opacity-30';
 
 export default function App() {
   const doc = useSyncExternalStore(subscribe, getDoc);
@@ -63,11 +63,11 @@ export default function App() {
   const titles = { week: 'Week', month: 'Month', year: 'Year', stats: 'Statistics' };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))] font-[Lato,ui-sans-serif,system-ui,sans-serif] md:max-w-[960px] md:px-8 xl:max-w-[1100px]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-28 pt-[max(1.25rem,env(safe-area-inset-top))] font-body md:max-w-[960px] md:px-8 xl:max-w-[1100px]">
       <header className="flex items-center justify-between gap-3 pb-4">
         <div className="flex items-center gap-2">
           {tab === 'stats' && (
-            <button onClick={() => setTab('year')} className="grid min-h-[44px] min-w-[44px] place-items-center text-2xl leading-none text-[#8cc63f]" aria-label="Back to Year">
+            <button onClick={() => setTab('year')} className="grid min-h-[44px] min-w-[44px] place-items-center text-2xl leading-none text-kitt-red" aria-label="Back to Year">
               ‹
             </button>
           )}
@@ -76,13 +76,13 @@ export default function App() {
 
         <div className="flex items-center gap-1">
           {tab === 'year' && (
-            <button onClick={() => setTab('stats')} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#8e8e93] hover:text-white" aria-label="Statistics">
+            <button onClick={() => setTab('stats')} className="grid min-h-[44px] min-w-[44px] place-items-center text-kitt-muted hover:text-white" aria-label="Statistics">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
                 <path d="M6 20V11M12 20V5M18 20v-7" />
               </svg>
             </button>
           )}
-          <button onClick={() => setEditing({})} className="grid min-h-[44px] min-w-[44px] place-items-center text-[#8e8e93] hover:text-white" aria-label="New habit">
+          <button onClick={() => setEditing({})} className="grid min-h-[44px] min-w-[44px] place-items-center text-kitt-muted hover:text-white" aria-label="New habit">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" />
               <path d="M12 7.5v9M7.5 12h9" />
@@ -90,6 +90,7 @@ export default function App() {
           </button>
         </div>
       </header>
+      <div className="kitt-scanner mb-4" aria-hidden="true" />
 
       {status.state === 'error' && (
         <p className="mb-3 rounded-2xl bg-red-950/50 p-3 text-sm text-red-300">{status.message}</p>
@@ -103,7 +104,7 @@ export default function App() {
               {tab === 'week' ? formatWeekRange(monday) : formatMonth(month)}
             </div>
             {!isCurrent && (
-              <button onClick={jumpToToday} className="min-h-[44px] text-sm text-[#8cc63f]">
+              <button onClick={jumpToToday} className="min-h-[44px] text-sm text-kitt-red">
                 {tab === 'week' ? 'Back to this week' : 'Back to this month'}
               </button>
             )}
@@ -134,14 +135,14 @@ export default function App() {
         )}
 
         {tab !== 'week' && tab !== 'stats' && habitsVisible === 0 && (
-          <p className="py-16 text-center text-[#c7c7cc]">No habits yet. Use Add habit to create your first one.</p>
+          <p className="py-16 text-center text-[#d9d0dd]">No habits yet. Use Add habit to create your first one.</p>
         )}
         {tab === 'month' && habitsVisible > 0 && <MonthView doc={doc} month={month} />}
         {tab === 'year' && habitsVisible > 0 && <YearView doc={doc} year={now.getFullYear()} />}
         {tab === 'stats' && <StatisticsView doc={doc} />}
 
         {archivedCount > 0 && tab !== 'stats' && (
-          <button onClick={() => setManageOpen(true)} className="mt-6 min-h-[44px] w-full rounded-xl text-sm text-[#c7c7cc] hover:bg-white/5">
+          <button onClick={() => setManageOpen(true)} className="mt-6 min-h-[44px] w-full rounded-xl text-sm text-[#d9d0dd] hover:bg-white/5">
             Archived habits ({archivedCount})
           </button>
         )}

@@ -7,7 +7,8 @@ import { archiveHabit, removeHabit } from '../lib/actions';
 const newOptionId = () =>
   globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2, 10);
 
-export const PALETTE = ['#16a34a', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#f97316', '#eab308', '#64748b'];
+// KITT palette: reds and ambers. Existing habits keep whatever colour they already have.
+export const PALETTE = ['#ff2222', '#ff5a1f', '#ff8c00', '#ffb020', '#ff4d6d', '#c81d25'];
 
 const MODES = [
   { id: 'daily', label: 'Daily', hint: 'Consecutive days ticked.' },
@@ -62,7 +63,7 @@ export default function HabitEditor({ habit, onClose }) {
             onChange={(e) => setName(e.target.value)}
             maxLength={120}
             placeholder="e.g. Read 20 pages"
-            className="w-full rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] px-3 py-2.5 outline-none focus:border-[#34c759]"
+            className="w-full rounded-xl border border-kitt-line bg-kitt-surface px-3 py-2.5 outline-none focus:border-kitt-red"
           />
         </label>
 
@@ -76,7 +77,7 @@ export default function HabitEditor({ habit, onClose }) {
                 onClick={() => setColor(c)}
                 aria-label={`Colour ${c}`}
                 aria-pressed={color === c}
-                className={`grid h-11 w-11 place-items-center rounded-full ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111]' : ''}`}
+                className={`grid h-11 w-11 place-items-center rounded-full ${color === c ? 'ring-2 ring-white ring-offset-2 ring-offset-kitt-card' : ''}`}
               >
                 <span className="h-8 w-8 rounded-full" style={{ backgroundColor: c }} />
               </button>
@@ -86,7 +87,7 @@ export default function HabitEditor({ habit, onClose }) {
 
         <fieldset>
           <legend className="mb-1 text-sm font-medium">Options (optional)</legend>
-          <p className="mb-2 text-xs text-[#8e8e93]">Use these for a habit with several activities, such as Basketball or Gym. Tap a day to cycle, or press and hold to pick several.</p>
+          <p className="mb-2 text-xs text-kitt-muted">Use these for a habit with several activities, such as Basketball or Gym. Tap a day to cycle, or press and hold to pick several.</p>
           <div className="space-y-2">
             {options.map((o, i) => (
               <div key={o.id} className="flex items-center gap-2">
@@ -96,7 +97,7 @@ export default function HabitEditor({ habit, onClose }) {
                   maxLength={8}
                   placeholder="🏀"
                   onChange={(e) => setOptionsList(options.map((x) => (x.id === o.id ? { ...x, icon: e.target.value } : x)))}
-                  className="min-h-[44px] w-14 rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] text-center outline-none focus:border-[#34c759]"
+                  className="min-h-[44px] w-14 rounded-xl border border-kitt-line bg-kitt-surface text-center outline-none focus:border-kitt-red"
                 />
                 <input
                   aria-label={`Option ${i + 1} name`}
@@ -104,7 +105,7 @@ export default function HabitEditor({ habit, onClose }) {
                   maxLength={20}
                   placeholder="e.g. Basketball"
                   onChange={(e) => setOptionsList(options.map((x) => (x.id === o.id ? { ...x, label: e.target.value } : x)))}
-                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] px-3 outline-none focus:border-[#34c759]"
+                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-kitt-line bg-kitt-surface px-3 outline-none focus:border-kitt-red"
                 />
                 <button type="button" onClick={() => setOptionsList(options.filter((x) => x.id !== o.id))} className="grid min-h-[44px] min-w-[44px] place-items-center text-red-400" aria-label={`Remove option ${i + 1}`}>✕</button>
               </div>
@@ -113,7 +114,7 @@ export default function HabitEditor({ habit, onClose }) {
               <button
                 type="button"
                 onClick={() => setOptionsList([...options, { id: newOptionId(), label: '', icon: '' }])}
-                className="min-h-[44px] w-full rounded-xl border border-dashed border-white/25 text-sm text-[#c7c7cc] hover:bg-white/5"
+                className="min-h-[44px] w-full rounded-xl border border-dashed border-white/25 text-sm text-[#d9d0dd] hover:bg-white/5"
               >
                 + Add option
               </button>
@@ -123,58 +124,58 @@ export default function HabitEditor({ habit, onClose }) {
 
         <fieldset>
           <legend className="mb-2 text-sm font-medium">Show streak</legend>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#1c1c1e] p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-kitt-surface p-1">
             {MODES.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => setStreakMode(m.id)}
                 aria-pressed={streakMode === m.id}
-                className={`min-h-[44px] rounded-lg text-sm ${streakMode === m.id ? 'bg-[#34c759] font-medium text-black' : 'text-[#c7c7cc]'}`}
+                className={`min-h-[44px] rounded-lg text-sm ${streakMode === m.id ? 'bg-kitt-btn font-medium text-black' : 'text-[#d9d0dd]'}`}
               >
                 {m.label}
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-[#8e8e93]">{modeHint}</p>
+          <p className="mt-2 text-xs text-kitt-muted">{modeHint}</p>
         </fieldset>
 
-        <div className="flex items-center justify-between rounded-xl bg-[#1c1c1e] p-3">
+        <div className="flex items-center justify-between rounded-xl bg-kitt-surface p-3">
           <div>
             <div className="text-sm font-medium">Times per week</div>
-            <div className="text-xs text-[#8e8e93]">{timesPerWeek === 7 ? 'Every day' : `${timesPerWeek} day${timesPerWeek === 1 ? '' : 's'} a week`}</div>
+            <div className="text-xs text-kitt-muted">{timesPerWeek === 7 ? 'Every day' : `${timesPerWeek} day${timesPerWeek === 1 ? '' : 's'} a week`}</div>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setTimesPerWeek((n) => Math.max(1, n - 1))} className="grid h-11 w-11 place-items-center rounded-full bg-[#2c2c2e]" aria-label="Fewer times per week">−</button>
+            <button type="button" onClick={() => setTimesPerWeek((n) => Math.max(1, n - 1))} className="grid h-11 w-11 place-items-center rounded-full bg-kitt-raised" aria-label="Fewer times per week">−</button>
             <span className="w-4 text-center tabular-nums">{timesPerWeek}</span>
-            <button type="button" onClick={() => setTimesPerWeek((n) => Math.min(7, n + 1))} className="grid h-11 w-11 place-items-center rounded-full bg-[#2c2c2e]" aria-label="More times per week">+</button>
+            <button type="button" onClick={() => setTimesPerWeek((n) => Math.min(7, n + 1))} className="grid h-11 w-11 place-items-center rounded-full bg-kitt-raised" aria-label="More times per week">+</button>
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#1c1c1e] p-3">
+        <div className="rounded-xl bg-kitt-surface p-3">
           <label className="flex min-h-[44px] items-center justify-between gap-3">
             <span className="text-sm font-medium">Remind me</span>
-            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="h-6 w-6 accent-[#34c759]" />
+            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="h-6 w-6 accent-kitt-red" />
           </label>
           {remind && (
             <label className="mt-3 flex items-center justify-between gap-3">
-              <span className="text-sm text-[#c7c7cc]">Every day at</span>
+              <span className="text-sm text-[#d9d0dd]">Every day at</span>
               <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="min-h-[44px] rounded-md bg-black px-2" />
             </label>
           )}
-          <p className="mt-2 text-xs text-[#8e8e93]">Reminders arrive as notifications once you turn them on in Settings. Nothing is sent for habits you've already ticked that day.</p>
+          <p className="mt-2 text-xs text-kitt-muted">Reminders arrive as notifications once you turn them on in Settings. Nothing is sent for habits you've already ticked that day.</p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           {habit ? (
             <div className="flex gap-1">
-              <button type="button" onClick={archive} className="min-h-[44px] rounded-lg px-3 text-sm text-[#c7c7cc] hover:bg-[#1c1c1e]">Archive</button>
+              <button type="button" onClick={archive} className="min-h-[44px] rounded-lg px-3 text-sm text-[#d9d0dd] hover:bg-kitt-surface">Archive</button>
               <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-[44px] rounded-lg px-3 text-sm text-red-400 hover:bg-red-950/40">Delete</button>
             </div>
           ) : <span />}
           <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="min-h-[44px] rounded-lg px-4 text-sm text-[#c7c7cc] hover:bg-[#1c1c1e]">Cancel</button>
-            <button type="submit" disabled={!name.trim()} className="min-h-[44px] rounded-xl bg-[#34c759] px-4 text-sm font-semibold text-black disabled:opacity-50">
+            <button type="button" onClick={onClose} className="min-h-[44px] rounded-lg px-4 text-sm text-[#d9d0dd] hover:bg-kitt-surface">Cancel</button>
+            <button type="submit" disabled={!name.trim()} className="min-h-[44px] rounded-xl bg-kitt-btn px-4 text-sm font-semibold text-black disabled:opacity-50">
               Save
             </button>
           </div>
