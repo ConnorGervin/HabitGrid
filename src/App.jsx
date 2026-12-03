@@ -97,18 +97,11 @@ export default function App() {
             </div>
             <div className="leading-none">
               <div className="font-display text-[17px] font-bold tracking-[0.14em] text-white">HABITGRID</div>
-              <div className="kitt-eyebrow mt-1 text-[10px] tracking-[0.3em]">Personal tracker</div>
+              <div className="kitt-eyebrow mt-1 whitespace-nowrap text-[10px] tracking-[0.22em]">Personal tracker</div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {tab === 'year' && (
-              <button onClick={() => setTab('stats')} className="kitt-btn-outline min-h-[44px] min-w-[44px] px-0" aria-label="Statistics">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 20V11M12 20V5M18 20v-7" />
-                </svg>
-              </button>
-            )}
             <button onClick={() => setEditing({})} className="kitt-btn-red min-h-[44px] px-3" aria-label="New habit">
               <span aria-hidden="true" className="text-base leading-none">+</span> New
             </button>
@@ -124,9 +117,18 @@ export default function App() {
 
         <section aria-label="Page title" className="mb-6">
           <p className="kitt-eyebrow mb-2">{eyebrow}</p>
-          <h1 className="font-display text-[34px] font-bold uppercase leading-none tracking-[0.04em] text-white">
-            {TITLES[tab][0]} <span className="text-kitt-red kitt-glow">{TITLES[tab][1]}</span>
-          </h1>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="font-display text-[34px] font-bold uppercase leading-none tracking-[0.04em] text-white">
+              {TITLES[tab][0]} <span className="text-kitt-red kitt-glow">{TITLES[tab][1]}</span>
+            </h1>
+            {tab === 'year' && (
+              <button onClick={() => setTab('stats')} className="kitt-btn-outline min-h-[44px] min-w-[44px] shrink-0 px-0" aria-label="Statistics">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 20V11M12 20V5M18 20v-7" />
+                </svg>
+              </button>
+            )}
+          </div>
           <SyncStatusLine status={status} />
         </section>
 
