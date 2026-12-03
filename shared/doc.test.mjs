@@ -108,3 +108,32 @@ test('unknown streak mode falls back to daily', () => {
   const d = normalizeDoc({ habits: [{ id: 'x', name: 'Gym', streakMode: 'yearly' }] });
   assert.equal(d.habits[0].streakMode, 'daily');
 });
+
+test('habit options default to none and are validated', () => {
+  const d = normalizeDoc({ habits: [{ id: 'x', name: 'Sport' }] });
+  assert.deepEqual(d.habits[0].options, []);
+  const e = normalizeDoc({ habits: [{ id: 'x', name: 'Sport', options: [
+    { id: 'bb', label: 'Basketball', icon: '🏀' },
+    { id: 'bb', label: 'Duplicate' },
+    { id: 'empty', label: '   ' },
+    { label: 'No id' },
+  ] }] });
+  assert.deepEqual(e.habits[0].options, [{ id: 'bb', label: 'Basketball', icon: '🏀' }]);
+});
+
+test('options are capped at eight and labels at twenty characters', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({ id: `o${i}`, label: 'x'.repeat(30) }));
+  const d = normalizeDoc({ habits: [{ id: 'x', name: 'Sport', options: many }] });
+  assert.equal(d.habits[0].options.length, 8);
+  assert.equal(d.habits[0].options[0].label.length, 20);
+});
+
+test('a check keeps its selected options and drops junk', () => {
+  const d = normalizeDoc({ checks: [{ habit: 'x', date: '2026-11-25', done: true, selected: ['bb', 'bb', 7, ''] }] });
+  assert.deepEqual(d.checks[0].selected, ['bb']);
+});
+
+test('checks without selected default to an empty list', () => {
+  const d = normalizeDoc({ checks: [{ habit: 'x', date: '2026-11-25', done: true }] });
+  assert.deepEqual(d.checks[0].selected, []);
+});

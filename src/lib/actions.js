@@ -1,11 +1,22 @@
 // Every change a user makes goes through here, so each one can offer an Undo.
 // Undo is itself an ordinary edit (a newer updatedAt), so it syncs like any other change.
-import { toggleCheck, setArchived, deleteHabit, updateHabit } from './store';
+import { toggleCheck, setSelection, setArchived, deleteHabit, updateHabit } from './store';
+import { cycleSelection } from '../../shared/options.js';
 import { toast } from './toast';
 
 // Ticking a day is quick to reverse by tapping again, so it doesn't show a toast.
-export function tickCell(habit, iso) {
+// Habits with options cycle through them: none → first → second → … → none.
+export function tickCell(habit, iso, selected = []) {
+  if (habit.options?.length) {
+    setSelection(habit.id, iso, cycleSelection(selected, habit.options.map((o) => o.id)));
+    return;
+  }
   toggleCheck(habit.id, iso);
+}
+
+// Set exactly which options were done on a day (from the option sheet).
+export function chooseOptions(habit, iso, selected) {
+  setSelection(habit.id, iso, selected);
 }
 
 export function archiveHabit(habit) {

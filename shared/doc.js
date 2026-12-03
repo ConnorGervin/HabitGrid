@@ -25,6 +25,29 @@ export const VERSION = 1;
 export const DEFAULT_COLOR = '#16a34a';
 export const NOTE_MAX_LENGTH = 20000;
 export const STREAK_MODES = ['daily', 'weekly', 'monthly'];
+export const MAX_OPTIONS = 8;
+
+// A habit's options: [{ id, label, icon }]. Invalid entries are dropped; duplicates removed.
+export function normalizeOptions(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const o of list) {
+    if (out.length >= MAX_OPTIONS) break;
+    if (!o || !isStr(o.id) || !o.id || o.id.length > 40 || seen.has(o.id)) continue;
+    const label = isStr(o.label) ? o.label.trim().slice(0, 20) : '';
+    if (!label) continue;
+    seen.add(o.id);
+    out.push({ id: o.id, label, icon: isStr(o.icon) ? o.icon.trim().slice(0, 16) : '' });
+  }
+  return out;
+}
+
+// The option ids chosen on one day.
+function normalizeSelected(list) {
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.filter((id) => isStr(id) && id.length > 0 && id.length <= 40))].slice(0, MAX_OPTIONS);
+}
 
 const EPOCH = new Date(0).toISOString();
 
@@ -61,6 +84,7 @@ export function normalizeDoc(input) {
       },
       streakMode: STREAK_MODES.includes(h.streakMode) ? h.streakMode : 'daily',
       timesPerWeek: Number.isInteger(h.timesPerWeek) ? Math.min(7, Math.max(1, h.timesPerWeek)) : 7,
+      options: normalizeOptions(h.options),
       archived: Boolean(h.archived),
       createdAt: isStr(h.createdAt) ? h.createdAt : new Date(0).toISOString(),
       updatedAt: isStr(h.updatedAt) ? h.updatedAt : new Date(0).toISOString(),
@@ -73,6 +97,7 @@ export function normalizeDoc(input) {
       habit: c.habit,
       date: c.date,
       done: Boolean(c.done),
+      selected: normalizeSelected(c.selected),
       updatedAt: isStr(c.updatedAt) ? c.updatedAt : new Date(0).toISOString(),
     });
   }

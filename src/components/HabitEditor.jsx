@@ -4,6 +4,9 @@ import ConfirmSheet from './ConfirmSheet';
 import { addHabit, updateHabit } from '../lib/store';
 import { archiveHabit, removeHabit } from '../lib/actions';
 
+const newOptionId = () =>
+  globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2, 10);
+
 export const PALETTE = ['#16a34a', '#0ea5e9', '#6366f1', '#a855f7', '#ec4899', '#f97316', '#eab308', '#64748b'];
 
 const MODES = [
@@ -21,11 +24,15 @@ export default function HabitEditor({ habit, onClose }) {
   const [remind, setRemind] = useState(habit?.reminder?.enabled ?? false);
   const [time, setTime] = useState(habit?.reminder?.time ?? '08:00');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [options, setOptionsList] = useState(habit?.options ?? []);
 
   const save = (e) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const fields = { name: name.trim(), color, streakMode, timesPerWeek, reminder: { enabled: remind, time } };
+    const cleanOptions = options
+      .filter((o) => o.label.trim())
+      .map((o) => ({ id: o.id, label: o.label.trim().slice(0, 20), icon: o.icon.trim().slice(0, 16) }));
+    const fields = { name: name.trim(), color, streakMode, timesPerWeek, options: cleanOptions, reminder: { enabled: remind, time } };
     if (habit) updateHabit(habit.id, fields);
     else addHabit(fields);
     onClose();
@@ -74,6 +81,43 @@ export default function HabitEditor({ habit, onClose }) {
                 <span className="h-8 w-8 rounded-full" style={{ backgroundColor: c }} />
               </button>
             ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-1 text-sm font-medium">Options (optional)</legend>
+          <p className="mb-2 text-xs text-[#8e8e93]">Use these for a habit with several activities, such as Basketball or Gym. Tap a day to cycle, or press and hold to pick several.</p>
+          <div className="space-y-2">
+            {options.map((o, i) => (
+              <div key={o.id} className="flex items-center gap-2">
+                <input
+                  aria-label={`Option ${i + 1} icon`}
+                  value={o.icon}
+                  maxLength={8}
+                  placeholder="🏀"
+                  onChange={(e) => setOptionsList(options.map((x) => (x.id === o.id ? { ...x, icon: e.target.value } : x)))}
+                  className="min-h-[44px] w-14 rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] text-center outline-none focus:border-[#34c759]"
+                />
+                <input
+                  aria-label={`Option ${i + 1} name`}
+                  value={o.label}
+                  maxLength={20}
+                  placeholder="e.g. Basketball"
+                  onChange={(e) => setOptionsList(options.map((x) => (x.id === o.id ? { ...x, label: e.target.value } : x)))}
+                  className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[#2c2c2e] bg-[#1c1c1e] px-3 outline-none focus:border-[#34c759]"
+                />
+                <button type="button" onClick={() => setOptionsList(options.filter((x) => x.id !== o.id))} className="grid min-h-[44px] min-w-[44px] place-items-center text-red-400" aria-label={`Remove option ${i + 1}`}>✕</button>
+              </div>
+            ))}
+            {options.length < 8 && (
+              <button
+                type="button"
+                onClick={() => setOptionsList([...options, { id: newOptionId(), label: '', icon: '' }])}
+                className="min-h-[44px] w-full rounded-xl border border-dashed border-white/25 text-sm text-[#c7c7cc] hover:bg-white/5"
+              >
+                + Add option
+              </button>
+            )}
           </div>
         </fieldset>
 

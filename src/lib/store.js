@@ -1,6 +1,7 @@
 // The local, offline-first copy of the habit document.
 // Every change is written to localStorage immediately; sync.js pushes it when online.
 import { emptyDoc, mergeDocs, normalizeDoc, serializeDoc, NOTE_MAX_LENGTH } from '../../shared/doc.js';
+import { pruneSelection } from '../../shared/options.js';
 
 const KEY = 'habitgrid.doc.v1';
 const listeners = new Set();
@@ -46,7 +47,7 @@ function commit(next, info = {}) {
 export const activeHabits = (d = doc) =>
   d.habits.filter((h) => !h.deleted).sort((a, b) => a.position - b.position);
 
-export function addHabit({ name, color, reminder, streakMode = 'daily', timesPerWeek = 7 }) {
+export function addHabit({ name, color, reminder, streakMode = 'daily', timesPerWeek = 7, options = [] }) {
   const position = activeHabits().reduce((max, h) => Math.max(max, h.position + 1), 0);
   const t = nowIso();
   const habit = {
@@ -57,6 +58,7 @@ export function addHabit({ name, color, reminder, streakMode = 'daily', timesPer
     reminder: { enabled: Boolean(reminder?.enabled), time: reminder?.time || '08:00' },
     streakMode,
     timesPerWeek,
+    options,
     archived: false,
     createdAt: t,
     updatedAt: t,
@@ -68,9 +70,18 @@ export function addHabit({ name, color, reminder, streakMode = 'daily', timesPer
 
 export function updateHabit(id, patch) {
   const t = nowIso();
+  const optionIds = Array.isArray(patch.options) ? patch.options.map((o) => o.id) : null;
   commit({
     ...doc,
     habits: doc.habits.map((h) => (h.id === id ? { ...h, ...patch, updatedAt: t } : h)),
+    // Removing an option clears it from the days that used it; `done` follows the remaining choices.
+    checks: optionIds
+      ? doc.checks.map((c) => {
+          if (c.habit !== id || !c.selected?.some((s) => !optionIds.includes(s))) return c;
+          const kept = pruneSelection(c.selected, optionIds);
+          return { ...c, selected: kept, done: kept.length > 0, updatedAt: t };
+        })
+      : doc.checks,
   });
 }
 
@@ -112,6 +123,15 @@ export function toggleCheck(habitId, date) {
   commit({
     ...doc,
     checks: [...rest, { habit: habitId, date, done, updatedAt: nowIso() }],
+  });
+}
+
+// Record which options were done on one day. Any option selected means the day is done.
+export function setSelection(habitId, date, selected) {
+  const rest = doc.checks.filter((c) => !(c.habit === habitId && c.date === date));
+  commit({
+    ...doc,
+    checks: [...rest, { habit: habitId, date, done: selected.length > 0, selected, updatedAt: nowIso() }],
   });
 }
 

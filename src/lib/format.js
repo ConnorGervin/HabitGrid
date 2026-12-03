@@ -12,3 +12,7 @@ export const rateText = (done, possible) => {
   const shown = pct > 0 && pct < 1 ? pct.toFixed(1) : String(Math.round(pct));
   return `${shown}%`;
 };
+
+// "Basketball, Gym" for a day's chosen options. Used in accessible names.
+export const optionLabel = (selected, options) =>
+  options.filter((o) => selected.includes(o.id)).map((o) => o.label).join(', ');
