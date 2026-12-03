@@ -1,6 +1,6 @@
 // Every change a user makes goes through here, so each one can offer an Undo.
 // Undo is itself an ordinary edit (a newer updatedAt), so it syncs like any other change.
-import { toggleCheck, setSelection, setArchived, deleteHabit, updateHabit } from './store';
+import { toggleCheck, setSelection, setArchived, deleteHabit, updateHabit, deleteTodo, restoreTodo } from './store';
 import { cycleSelection } from '../../shared/options.js';
 import { toast } from './toast';
 
@@ -32,5 +32,13 @@ export function removeHabit(habit) {
   toast(`Deleted ${habit.name}`, {
     actionLabel: 'Undo',
     action: () => updateHabit(habit.id, { deleted: false }),
+  });
+}
+
+export function removeTodo(item) {
+  deleteTodo(item.id);
+  toast(`Deleted "${item.text}"`, {
+    actionLabel: 'Undo',
+    action: () => restoreTodo(item.id),
   });
 }

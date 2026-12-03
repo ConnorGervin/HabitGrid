@@ -1,6 +1,6 @@
 // The local, offline-first copy of the habit document.
 // Every change is written to localStorage immediately; sync.js pushes it when online.
-import { emptyDoc, mergeDocs, normalizeDoc, serializeDoc, NOTE_MAX_LENGTH } from '../../shared/doc.js';
+import { emptyDoc, mergeDocs, normalizeDoc, serializeDoc, TODO_MAX_TEXT, TODO_MAX_ITEMS } from '../../shared/doc.js';
 import { pruneSelection } from '../../shared/options.js';
 
 const KEY = 'habitgrid.doc.v1';
@@ -135,10 +135,37 @@ export function setSelection(habitId, date, selected) {
   });
 }
 
-// The single notepad. Newest edit wins when merged with another device's copy.
-export function setNote(text) {
-  commit({ ...doc, notes: { text: text.slice(0, NOTE_MAX_LENGTH), updatedAt: nowIso() } });
+// To-do list. Items are edited as whole records, so the newest edit of an item wins.
+export function addTodo(text) {
+  const clean = text.trim().slice(0, TODO_MAX_TEXT);
+  if (!clean || doc.todos.length >= TODO_MAX_ITEMS) return null;
+  const t = nowIso();
+  const item = { id: newId(), text: clean, done: false, createdAt: t, updatedAt: t, deleted: false };
+  commit({ ...doc, todos: [...doc.todos, item] });
+  return item;
 }
+
+function patchTodo(id, patch) {
+  const t = nowIso();
+  commit({ ...doc, todos: doc.todos.map((x) => (x.id === id ? { ...x, ...patch, updatedAt: t } : x)) });
+}
+
+export const toggleTodo = (id) => {
+  const item = doc.todos.find((x) => x.id === id);
+  if (item) patchTodo(id, { done: !item.done });
+};
+
+export const editTodo = (id, text) => {
+  const clean = text.trim().slice(0, TODO_MAX_TEXT);
+  if (clean) patchTodo(id, { text: clean });
+};
+
+// Deletes are tombstones, so they sync. Restoring is the same record with deleted cleared.
+export const deleteTodo = (id) => patchTodo(id, { deleted: true });
+export const restoreTodo = (id) => patchTodo(id, { deleted: false });
+
+// The to-do items to show: not deleted, open first.
+export const visibleTodos = (d = doc) => d.todos.filter((t) => !t.deleted);
 
 export function mergeRemote(remote) {
   commit(mergeDocs(doc, remote), { remote: true });

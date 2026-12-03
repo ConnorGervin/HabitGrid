@@ -168,7 +168,7 @@ export default function SettingsDialog({ onClose, onManageHabits }) {
           </div>
           <div className="rounded-xl border border-red-500/30 p-3">
             <p className="text-[#c7c7cc]">
-              Delete all data removes your habits and notes on this device and on the server. It cannot be undone.
+              Delete all data removes your habits and to-dos on this device and on the server. It cannot be undone.
             </p>
             <button onClick={() => setConfirmingWipe(true)} className="mt-3 min-h-[44px] rounded-xl bg-red-500/20 px-4 font-medium text-red-300">
               Delete all data

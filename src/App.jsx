@@ -7,7 +7,7 @@ import WeekGrid from './components/WeekGrid';
 import MonthView from './components/MonthView';
 import YearView from './components/YearView';
 import StatisticsView from './components/StatisticsView';
-import NotesPanel from './components/NotesPanel';
+import TodoPanel from './components/TodoPanel';
 import HabitEditor from './components/HabitEditor';
 import SettingsDialog from './components/SettingsDialog';
 import ManageHabits from './components/ManageHabits';
@@ -128,7 +128,7 @@ export default function App() {
               <WeekGrid doc={doc} monday={monday} onEdit={(habit) => setEditing({ habit })} />
             )}
             <div className="mt-8">
-              <NotesPanel note={doc.notes} />
+              <TodoPanel doc={doc} />
             </div>
           </>
         )}

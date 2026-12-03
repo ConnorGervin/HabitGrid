@@ -12,18 +12,24 @@
 //    "checks": [
 //      { "habit": "…", "date": "2026-11-24", "done": true, "updatedAt": "…" }
 //    ],
-//    "notes": { "text": "Free-form plain text", "updatedAt": "…" }
+//    "todos": [
+//      { "id": "…", "text": "Call the bank", "done": false,
+//        "createdAt": "…", "updatedAt": "…", "deleted": false }
+//    ]
 //  }
 //
 // Merging is last-writer-wins per record: habits by id, checks by (habit, date),
 // and the single note as a whole. Deletions are tombstones (deleted: true), so they also sync.
-// Files without "notes" still load; the note simply starts empty.
+// Older files with a single "notes" text are turned into to-do items on load (one per line),
+// with fixed ids so two devices that migrate don't create duplicates.
 
 export const FORMAT = 'habitgrid';
 export const VERSION = 1;
 
 export const DEFAULT_COLOR = '#16a34a';
-export const NOTE_MAX_LENGTH = 20000;
+export const NOTE_MAX_LENGTH = 20000; // cap for the legacy notes text
+export const TODO_MAX_TEXT = 200;
+export const TODO_MAX_ITEMS = 500;
 export const STREAK_MODES = ['daily', 'weekly', 'monthly'];
 export const MAX_OPTIONS = 8;
 
@@ -52,7 +58,7 @@ function normalizeSelected(list) {
 const EPOCH = new Date(0).toISOString();
 
 export function emptyDoc() {
-  return { format: FORMAT, version: VERSION, habits: [], checks: [], notes: { text: '', updatedAt: EPOCH } };
+  return { format: FORMAT, version: VERSION, habits: [], checks: [], todos: [] };
 }
 
 const isStr = (v) => typeof v === 'string';
@@ -65,12 +71,6 @@ const ts = (s) => {
 export function normalizeDoc(input) {
   const out = emptyDoc();
   if (!input || typeof input !== 'object') return out;
-  if (input.notes && typeof input.notes === 'object') {
-    out.notes = {
-      text: isStr(input.notes.text) ? input.notes.text.slice(0, NOTE_MAX_LENGTH) : '',
-      updatedAt: isStr(input.notes.updatedAt) ? input.notes.updatedAt : EPOCH,
-    };
-  }
   for (const h of Array.isArray(input.habits) ? input.habits : []) {
     if (!h || !isStr(h.id) || !h.id) continue;
     out.habits.push({
@@ -101,8 +101,47 @@ export function normalizeDoc(input) {
       updatedAt: isStr(c.updatedAt) ? c.updatedAt : new Date(0).toISOString(),
     });
   }
+  out.todos = Array.isArray(input.todos) ? normalizeTodos(input.todos) : legacyTodos(input.notes);
   return out;
 }
+
+// To-do items: keep well-formed ones, trim text, cap length and count.
+function normalizeTodos(list) {
+  const seen = new Set();
+  const out = [];
+  for (const t of list) {
+    if (out.length >= TODO_MAX_ITEMS) break;
+    if (!t || !isStr(t.id) || !t.id || t.id.length > 64 || seen.has(t.id)) continue;
+    const text = isStr(t.text) ? t.text.trim().slice(0, TODO_MAX_TEXT) : '';
+    if (!text) continue;
+    seen.add(t.id);
+    out.push({
+      id: t.id,
+      text,
+      done: Boolean(t.done),
+      createdAt: isStr(t.createdAt) ? t.createdAt : EPOCH,
+      updatedAt: isStr(t.updatedAt) ? t.updatedAt : EPOCH,
+      deleted: Boolean(t.deleted),
+    });
+  }
+  return out;
+}
+
+// Old single-text notes become one item per non-empty line. Ids come from the line
+// number, so every device derives the same ids and nothing is duplicated when merged.
+function legacyTodos(notes) {
+  if (!notes || !isStr(notes.text)) return [];
+  const createdAt = isStr(notes.updatedAt) ? notes.updatedAt : EPOCH;
+  return normalizeTodos(
+    notes.text
+      .slice(0, NOTE_MAX_LENGTH)
+      .split('\n')
+      .map((line, i) => ({ id: `legacy-${i}`, text: line, done: false, createdAt, updatedAt: EPOCH })),
+  );
+}
+
+// Open items first, then done ones; each group in the order it was added.
+const todoOrder = (a, b) => Number(a.done) - Number(b.done) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
 
 // Newer updatedAt wins; ties keep `a` so merge is deterministic.
 const newer = (a, b) => (ts(b.updatedAt) > ts(a.updatedAt) ? b : a);
@@ -130,8 +169,13 @@ export function mergeDocs(a, b) {
   const sortedChecks = [...checks.values()].sort(
     (x, y) => x.date.localeCompare(y.date) || x.habit.localeCompare(y.habit),
   );
-  const notes = newer(A.notes, B.notes);
-  return { format: FORMAT, version: VERSION, habits: sortedHabits, checks: sortedChecks, notes };
+  const todoMap = new Map();
+  for (const t of [...A.todos, ...B.todos]) {
+    const prev = todoMap.get(t.id);
+    todoMap.set(t.id, prev ? newer(prev, t) : t);
+  }
+  const todos = [...todoMap.values()].sort(todoOrder).slice(0, TODO_MAX_ITEMS);
+  return { format: FORMAT, version: VERSION, habits: sortedHabits, checks: sortedChecks, todos };
 }
 
 // Stable JSON text for storage in git / download. Two-space indent, trailing newline.

@@ -67,29 +67,6 @@ test('serialize is pretty, human-readable JSON with trailing newline', () => {
   assert.equal(JSON.parse(text).format, 'habitgrid');
 });
 
-test('a file without notes loads with an empty note', () => {
-  const d = normalizeDoc({ habits: [], checks: [] });
-  assert.equal(d.notes.text, '');
-  assert.equal(d.notes.updatedAt, new Date(0).toISOString());
-});
-
-test('newer note wins in both merge orders', () => {
-  const older = { ...emptyDoc(), notes: { text: 'from phone', updatedAt: '2026-11-25T10:00:00Z' } };
-  const newer = { ...emptyDoc(), notes: { text: 'from laptop', updatedAt: '2026-11-25T11:00:00Z' } };
-  assert.equal(mergeDocs(older, newer).notes.text, 'from laptop');
-  assert.equal(mergeDocs(newer, older).notes.text, 'from laptop');
-});
-
-test('note text is capped at 20,000 characters', () => {
-  const d = normalizeDoc({ notes: { text: 'x'.repeat(25000), updatedAt: '2026-11-25T10:00:00Z' } });
-  assert.equal(d.notes.text.length, 20000);
-});
-
-test('notes survive a round trip through the stored text', () => {
-  const doc = { ...emptyDoc(), notes: { text: 'line one\nline two', updatedAt: '2026-11-25T10:00:00Z' } };
-  assert.equal(JSON.parse(serializeDoc(doc)).notes.text, 'line one\nline two');
-});
-
 test('habit fields default when missing', () => {
   const d = normalizeDoc({ habits: [{ id: 'x', name: 'Read' }] });
   assert.equal(d.habits[0].streakMode, 'daily');
@@ -136,4 +113,65 @@ test('a check keeps its selected options and drops junk', () => {
 test('checks without selected default to an empty list', () => {
   const d = normalizeDoc({ checks: [{ habit: 'x', date: '2026-11-25', done: true }] });
   assert.deepEqual(d.checks[0].selected, []);
+});
+
+const T = (id, text, extra = {}) => ({ id, text, done: false, createdAt: '2026-11-25T10:00:00Z', updatedAt: '2026-11-25T10:00:00Z', deleted: false, ...extra });
+
+test('a file with no to-dos loads with an empty list', () => {
+  assert.deepEqual(normalizeDoc({ habits: [] }).todos, []);
+});
+
+test('old notes become one to-do per non-empty line, with fixed ids', () => {
+  const old = { habits: [], checks: [], notes: { text: 'buy milk\n\nring mum\n', updatedAt: '2026-11-25T10:00:00Z' } };
+  const a = normalizeDoc(old).todos;
+  const b = normalizeDoc(JSON.parse(JSON.stringify(old))).todos;
+  assert.deepEqual(a.map((t) => t.text), ['buy milk', 'ring mum']);
+  assert.deepEqual(a.map((t) => t.id), ['legacy-0', 'legacy-2']);
+  assert.deepEqual(mergeDocs(a.length ? normalizeDoc(old) : emptyDoc(), normalizeDoc(old)).todos.length, 2);
+  assert.deepEqual(a, b);
+});
+
+test('a to-do edited later on one device wins over an older copy', () => {
+  const phone = { ...emptyDoc(), todos: [T('1', 'old', { updatedAt: '2026-11-25T10:00:00Z' })] };
+  const laptop = { ...emptyDoc(), todos: [T('1', 'new', { updatedAt: '2026-11-25T11:00:00Z' })] };
+  assert.equal(mergeDocs(phone, laptop).todos[0].text, 'new');
+  assert.equal(mergeDocs(laptop, phone).todos[0].text, 'new');
+});
+
+test('a delete tombstone beats an older copy of the same to-do', () => {
+  const alive = { ...emptyDoc(), todos: [T('1', 'x')] };
+  const dead = { ...emptyDoc(), todos: [T('1', 'x', { deleted: true, updatedAt: '2026-11-25T12:00:00Z' })] };
+  assert.equal(mergeDocs(alive, dead).todos[0].deleted, true);
+  assert.equal(mergeDocs(dead, alive).todos[0].deleted, true);
+});
+
+test('to-dos added on two devices offline are both kept', () => {
+  const phone = { ...emptyDoc(), todos: [T('a', 'from phone')] };
+  const laptop = { ...emptyDoc(), todos: [T('b', 'from laptop')] };
+  const texts = mergeDocs(phone, laptop).todos.map((t) => t.text).sort();
+  assert.deepEqual(texts, ['from laptop', 'from phone']);
+});
+
+test('to-do text is trimmed to 200 characters and the list to 500 items', () => {
+  const long = normalizeDoc({ todos: [T('x', 'y'.repeat(300))] }).todos[0].text;
+  assert.equal(long.length, 200);
+  const many = Array.from({ length: 600 }, (_, i) => T(`t${i}`, 'item'));
+  assert.equal(normalizeDoc({ todos: many }).todos.length, 500);
+});
+
+test('malformed to-dos are ignored', () => {
+  const d = normalizeDoc({ todos: [null, { id: '', text: 'no id' }, { id: 'a', text: '   ' }, { id: 'b', text: 'ok' }, { id: 'b', text: 'duplicate' }] });
+  assert.deepEqual(d.todos.map((t) => t.text), ['ok']);
+});
+
+test('open to-dos are listed before done ones', () => {
+  const d = mergeDocs({ ...emptyDoc(), todos: [T('1', 'first', { done: true }), T('2', 'second')] }, emptyDoc());
+  assert.deepEqual(d.todos.map((t) => t.text), ['second', 'first']);
+});
+
+test('export keeps to-dos and no longer writes notes', () => {
+  const text = serializeDoc({ ...emptyDoc(), todos: [T('1', 'keep me')] });
+  const parsed = JSON.parse(text);
+  assert.equal(parsed.todos[0].text, 'keep me');
+  assert.equal('notes' in parsed, false);
 });

@@ -127,3 +127,12 @@ test('reset overwrites rather than merges, so deleted habits do not come back', 
   await sync(req('GET'), after);
   assert.deepEqual(after.body.habits, []);
 });
+
+test('to-dos added on two devices offline both survive a sync', async () => {
+  const { default: sync } = await import('../api/data.js');
+  const item = (id, text) => ({ id, text, done: false, createdAt: '2026-11-25T10:00:00Z', updatedAt: '2026-11-25T10:00:00Z', deleted: false });
+  await sync(req('PUT', { format: 'habitgrid', version: 1, habits: [], checks: [], todos: [item('phone', 'from phone')] }), fakeRes());
+  const res = fakeRes();
+  await sync(req('PUT', { format: 'habitgrid', version: 1, habits: [], checks: [], todos: [item('laptop', 'from laptop')] }), res);
+  assert.deepEqual(res.body.todos.map((t) => t.text).sort(), ['from laptop', 'from phone']);
+});
