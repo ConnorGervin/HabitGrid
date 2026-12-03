@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { getDoc, subscribe, visibleHabits, activeHabits, addHabit } from './lib/store';
+import { getDoc, subscribe, visibleHabits, visibleTodos, activeHabits, addHabit } from './lib/store';
 import { startSync, subscribeStatus, getStatus } from './lib/sync';
 import { refreshReminderDevice } from './lib/push';
 import { mondayOf, addDays, formatWeekRange, startOfMonth, formatMonth } from './lib/dates';
@@ -19,7 +19,7 @@ const NAV_BUTTON = 'kitt-btn-outline min-h-[44px] min-w-[44px] px-0 text-lg';
 const HEX = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)';
 
 // Each tab's title: the first word is white, the second is red with a glow.
-const TITLES = { week: ['Week', 'grid'], month: ['Month', 'view'], year: ['Year', 'map'], stats: ['Stats', 'panel'] };
+const TITLES = { week: ['Week', 'grid'], month: ['Month', 'view'], year: ['Year', 'map'], todo: ['To do', 'list'], stats: ['Stats', 'panel'] };
 
 export default function App() {
   const doc = useSyncExternalStore(subscribe, getDoc);
@@ -42,6 +42,9 @@ export default function App() {
   const habitsVisible = visibleHabits(doc).length;
   const archivedCount = activeHabits(doc).filter((h) => h.archived).length;
   const tracked = new Set(doc.checks.filter((c) => c.done).map((c) => c.date)).size;
+  const todos = visibleTodos(doc);
+  const openTodos = todos.filter((t) => !t.done).length;
+  const doneTodos = todos.length - openTodos;
   const showNav = tab === 'week' || tab === 'month';
   const isCurrent = tab === 'month' ? thisMonth : thisWeek;
 
@@ -69,6 +72,7 @@ export default function App() {
     week: `// ${formatWeekRange(monday)}`,
     month: `// ${formatMonth(month)}`,
     year: `// ${now.getFullYear()} · ${habitsVisible} ${habitsVisible === 1 ? 'habit' : 'habits'}`,
+    todo: `// ${openTodos} open · ${doneTodos} done`,
     stats: `// ${now.getFullYear()} overview`,
   }[tab];
 
@@ -114,12 +118,12 @@ export default function App() {
           </button>
         ) : null}
 
-        <div className="mb-6">
+        <section aria-label="Page title" className="mb-6">
           <p className="kitt-eyebrow mb-2">{eyebrow}</p>
           <h1 className="font-display text-[34px] font-bold uppercase leading-none tracking-[0.04em] text-white">
             {TITLES[tab][0]} <span className="text-kitt-red kitt-glow">{TITLES[tab][1]}</span>
           </h1>
-        </div>
+        </section>
 
         {status.state === 'error' && (
           <p className="mb-4 border border-red-500/40 bg-red-950/40 p-3 text-sm text-red-300">{status.message}</p>
@@ -157,9 +161,6 @@ export default function App() {
               ) : (
                 <WeekGrid doc={doc} monday={monday} onEdit={(habit) => setEditing({ habit })} />
               )}
-              <div className="mt-8">
-                <TodoPanel doc={doc} />
-              </div>
               <p className="mt-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-kitt-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-kitt-red kitt-glow-box" aria-hidden="true" />
                 System online · {habitsVisible} {habitsVisible === 1 ? 'habit' : 'habits'} · {tracked} {tracked === 1 ? 'day' : 'days'} tracked
@@ -167,21 +168,23 @@ export default function App() {
             </>
           )}
 
-          {tab !== 'week' && tab !== 'stats' && habitsVisible === 0 && (
+          {tab === 'todo' && <TodoPanel doc={doc} heading={false} />}
+
+          {tab !== 'week' && tab !== 'stats' && tab !== 'todo' && habitsVisible === 0 && (
             <p className="py-16 text-center text-[#d9d0dd]">No habits yet. Use New to create your first one.</p>
           )}
           {tab === 'month' && habitsVisible > 0 && <MonthView doc={doc} month={month} />}
           {tab === 'year' && habitsVisible > 0 && <YearView doc={doc} year={now.getFullYear()} />}
           {tab === 'stats' && <StatisticsView doc={doc} />}
 
-          {archivedCount > 0 && tab !== 'stats' && (
+          {archivedCount > 0 && tab !== 'stats' && tab !== 'todo' && (
             <button onClick={() => setManageOpen(true)} className="kitt-btn-outline mt-6 min-h-[44px] w-full text-[12px]">
               Archived habits ({archivedCount})
             </button>
           )}
         </main>
 
-        <TabBar active={tab === 'stats' ? 'year' : tab} onChange={onTab} />
+        <TabBar active={tab === 'stats' ? 'year' : tab} onChange={onTab} badge={openTodos} />
         <Toaster />
 
         {editing && <HabitEditor habit={editing.habit} onClose={() => setEditing(null)} />}

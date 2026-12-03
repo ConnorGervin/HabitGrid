@@ -3,7 +3,7 @@ import { addTodo, editTodo, toggleTodo, visibleTodos } from '../lib/store';
 import { removeTodo } from '../lib/actions';
 
 // A single running to-do list, shown under the week grid. Open items first, then done ones.
-export default function TodoPanel({ doc }) {
+export default function TodoPanel({ doc, heading = true }) {
   const [draft, setDraft] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editText, setEditText] = useState('');
@@ -31,8 +31,8 @@ export default function TodoPanel({ doc }) {
   };
 
   return (
-    <section aria-labelledby="todo-heading" className="space-y-3">
-      <h2 id="todo-heading" className="text-sm font-semibold text-white">To do</h2>
+    <section aria-label="To do" className="space-y-3">
+      {heading && <h2 className="text-sm font-semibold text-white">To do</h2>}
 
       <form onSubmit={add} className="flex gap-2">
         <input
