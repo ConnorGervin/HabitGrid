@@ -47,7 +47,8 @@ export default function MonthView({ doc, month }) {
                       style={done ? { backgroundColor: habit.color } : undefined}
                       className={[
                         'relative grid aspect-square w-full place-items-center before:absolute before:-inset-[12px] before:content-[\'\']',
-                        future && c.inMonth && !done ? 'rounded-full border-[1.5px] border-dashed border-white/40' : 'rounded-[5px]',
+                        'rounded-full',
+                        future && c.inMonth && !done ? 'border-[1.5px] border-dashed border-white/40' : '',
                         done ? '' : c.inMonth && !future ? 'border border-dashed border-white/20' : c.inMonth ? '' : 'opacity-0',
                         disabled ? 'cursor-default' : 'active:scale-90',
                         iso === today && !done ? 'ring-1 ring-white/70' : '',
