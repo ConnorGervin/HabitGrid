@@ -14,6 +14,7 @@ import ManageHabits from './components/ManageHabits';
 import EmptyState from './components/EmptyState';
 import Toaster from './components/Toaster';
 import TabBar from './components/TabBar';
+import KittScanner from './components/KittScanner';
 
 const NAV_BUTTON = 'kitt-btn-outline min-h-[44px] min-w-[44px] px-0 text-lg';
 const HEX = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)';
@@ -112,7 +113,7 @@ export default function App() {
             </button>
           </div>
         </header>
-        <div className="kitt-scanner mb-6" aria-hidden="true" />
+        <KittScanner className="mb-6" />
 
         {tab === 'stats' ? (
           <button onClick={() => setTab('year')} className="mb-3 flex min-h-[44px] items-center gap-2 self-start font-display text-[12px] uppercase tracking-[0.14em] text-kitt-red">
