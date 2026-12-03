@@ -15,6 +15,7 @@ import EmptyState from './components/EmptyState';
 import Toaster from './components/Toaster';
 import TabBar from './components/TabBar';
 import KittScanner from './components/KittScanner';
+import SyncStatusLine from './components/SyncStatusLine';
 
 const NAV_BUTTON = 'kitt-btn-outline min-h-[44px] min-w-[44px] px-0 text-lg';
 const HEX = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)';
@@ -126,6 +127,7 @@ export default function App() {
           <h1 className="font-display text-[34px] font-bold uppercase leading-none tracking-[0.04em] text-white">
             {TITLES[tab][0]} <span className="text-kitt-red kitt-glow">{TITLES[tab][1]}</span>
           </h1>
+          <SyncStatusLine status={status} />
         </section>
 
         {status.state === 'error' && (

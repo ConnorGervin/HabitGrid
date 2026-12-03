@@ -22,6 +22,8 @@ export default function HabitEditor({ habit, onClose }) {
   const [color, setColor] = useState(habit?.color ?? PALETTE[0]);
   const [streakMode, setStreakMode] = useState(habit?.streakMode ?? 'daily');
   const [group, setGroup] = useState(habit?.group ?? '');
+  // An old copy of a habit can have no group. Only send the group when it was changed here (or for a new habit).
+  const [groupTouched, setGroupTouched] = useState(false);
   const [timesPerWeek, setTimesPerWeek] = useState(habit?.timesPerWeek ?? 7);
   const [remind, setRemind] = useState(habit?.reminder?.enabled ?? false);
   const [time, setTime] = useState(habit?.reminder?.time ?? '08:00');
@@ -34,7 +36,8 @@ export default function HabitEditor({ habit, onClose }) {
     const cleanOptions = options
       .filter((o) => o.label.trim())
       .map((o) => ({ id: o.id, label: o.label.trim().slice(0, 20), icon: o.icon.trim().slice(0, 16) }));
-    const fields = { name: name.trim(), color, streakMode, timesPerWeek, options: cleanOptions, group, reminder: { enabled: remind, time } };
+    const fields = { name: name.trim(), color, streakMode, timesPerWeek, options: cleanOptions, reminder: { enabled: remind, time } };
+    if (!habit || groupTouched) fields.group = group;
     if (habit) updateHabit(habit.id, fields);
     else addHabit(fields);
     onClose();
@@ -130,7 +133,10 @@ export default function HabitEditor({ habit, onClose }) {
               <button
                 key={key || 'none'}
                 type="button"
-                onClick={() => setGroup(key)}
+                onClick={() => {
+                  setGroup(key);
+                  setGroupTouched(true);
+                }}
                 aria-pressed={group === key}
                 className={`min-h-[44px] rounded-[2px] px-1 text-[11px] ${group === key ? 'kitt-btn font-medium' : 'text-[#d9d0dd]'}`}
               >
@@ -138,6 +144,7 @@ export default function HabitEditor({ habit, onClose }) {
               </button>
             ))}
           </div>
+          {group === '' && <p className="mt-2 text-xs text-[#8e8e93]">Not in a group yet. It's listed under Other.</p>}
         </fieldset>
 
         <fieldset>

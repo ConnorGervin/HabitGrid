@@ -184,3 +184,10 @@ test('habit group is kept when valid and cleared when unknown', () => {
   const none = normalizeDoc({ habits: [{ id: 'z', name: 'Water' }] });
   assert.equal(none.habits[0].group, '');
 });
+
+test('a server copy with a group wins over an older local copy with none', () => {
+  const local = { ...emptyDoc(), habits: [H('g', { group: '', updatedAt: '2026-11-25T10:00:00Z' })] };
+  const server = { ...emptyDoc(), habits: [H('g', { group: 'food', updatedAt: '2026-11-26T10:00:00Z' })] };
+  assert.equal(mergeDocs(local, server).habits[0].group, 'food');
+  assert.equal(mergeDocs(server, local).habits[0].group, 'food');
+});
