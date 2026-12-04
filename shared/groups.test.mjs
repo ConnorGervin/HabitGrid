@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupHabits, GROUP_KEYS } from './groups.js';
+import { groupHabits, groupsToShow, GROUP_KEYS } from './groups.js';
 
 const H = (id, group, position) => ({ id, name: id, group, position });
 
@@ -31,4 +31,24 @@ test('no habits gives no sections', () => {
 
 test('the group keys are the four routine groups', () => {
   assert.deepEqual(GROUP_KEYS, ['morning', 'food', 'fitness', 'bedtime']);
+});
+
+test('filter "all" shows every section', () => {
+  const sections = groupHabits([H('m', 'morning', 0), H('f', 'food', 0), H('o', '', 0)]);
+  assert.deepEqual(groupsToShow(sections, 'all').map((s) => s.key), ['morning', 'food', 'other']);
+});
+
+test('a group key shows only that section', () => {
+  const sections = groupHabits([H('m', 'morning', 0), H('f', 'food', 0)]);
+  assert.deepEqual(groupsToShow(sections, 'food').map((s) => s.key), ['food']);
+});
+
+test('a key with no section falls back to showing everything', () => {
+  const sections = groupHabits([H('m', 'morning', 0)]);
+  assert.deepEqual(groupsToShow(sections, 'bedtime').map((s) => s.key), ['morning']);
+});
+
+test('no sections stays empty whatever the filter', () => {
+  assert.deepEqual(groupsToShow([], 'food'), []);
+  assert.deepEqual(groupsToShow([], 'all'), []);
 });

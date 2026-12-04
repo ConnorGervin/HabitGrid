@@ -32,6 +32,8 @@ export default function App() {
   const [editing, setEditing] = useState(null); // null | { habit? } – habit undefined means "new"
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manageOpen, setManageOpen] = useState(false);
+  // The group filter is shared by Week, Month and Year. It resets to "all" on reload.
+  const [groupFilter, setGroupFilter] = useState('all');
 
   useEffect(() => {
     startSync();
@@ -166,7 +168,7 @@ export default function App() {
               {habitsVisible === 0 ? (
                 <EmptyState onAdd={() => setEditing({})} onSuggest={suggest} />
               ) : (
-                <WeekGrid doc={doc} monday={monday} onEdit={(habit) => setEditing({ habit })} />
+                <WeekGrid doc={doc} monday={monday} onEdit={(habit) => setEditing({ habit })} groupFilter={groupFilter} onGroupFilter={setGroupFilter} />
               )}
               <p className="mt-8 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-kitt-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-kitt-red kitt-glow-box" aria-hidden="true" />
@@ -180,8 +182,8 @@ export default function App() {
           {tab !== 'week' && tab !== 'stats' && tab !== 'todo' && habitsVisible === 0 && (
             <p className="py-16 text-center text-[#d9d0dd]">No habits yet. Use New to create your first one.</p>
           )}
-          {tab === 'month' && habitsVisible > 0 && <MonthView doc={doc} month={month} />}
-          {tab === 'year' && habitsVisible > 0 && <YearView doc={doc} year={now.getFullYear()} />}
+          {tab === 'month' && habitsVisible > 0 && <MonthView doc={doc} month={month} groupFilter={groupFilter} onGroupFilter={setGroupFilter} />}
+          {tab === 'year' && habitsVisible > 0 && <YearView doc={doc} year={now.getFullYear()} groupFilter={groupFilter} onGroupFilter={setGroupFilter} />}
           {tab === 'stats' && <StatisticsView doc={doc} />}
 
           {archivedCount > 0 && tab !== 'stats' && tab !== 'todo' && (

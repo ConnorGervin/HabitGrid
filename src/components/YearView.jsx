@@ -8,7 +8,7 @@ import HabitCard from './HabitCard';
 import DotGrid from './DotGrid';
 
 // One full-width dot grid per habit for the current year. Read-only: tick in Week or Month.
-export default function YearView({ doc, year }) {
+export default function YearView({ doc, year, groupFilter, onGroupFilter }) {
   const today = todayISO();
   const columns = yearColumns(year);
   const habits = visibleHabits(doc);
@@ -18,6 +18,8 @@ export default function YearView({ doc, year }) {
       <p className="px-1 text-xs text-kitt-muted">Each dot is a day. Filled dots are done.</p>
       <GroupedHabits
         habits={habits}
+        filter={groupFilter}
+        onFilter={onGroupFilter}
         renderCards={(list) =>
           list.map((habit) => {
             const { current } = streaks(doc.checks, habit, today);

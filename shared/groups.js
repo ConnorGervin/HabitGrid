@@ -22,3 +22,11 @@ export function groupHabits(habits) {
     .map((s) => ({ ...s, habits: [...s.habits].sort((a, b) => a.position - b.position) }))
     .filter((s) => s.habits.length > 0);
 }
+
+// Which sections to show for a filter: 'all', or one group key. A key with no section
+// (its last habit was moved or archived) falls back to showing everything.
+export function groupsToShow(sections, filter) {
+  if (filter === 'all') return sections;
+  const one = sections.filter((s) => s.key === filter);
+  return one.length ? one : sections;
+}

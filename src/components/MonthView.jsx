@@ -13,7 +13,7 @@ import OptionSheet from './OptionSheet';
 
 // Two columns of compact cards: one calendar per habit. Each day's button has an
 // invisible 40px hit area around its small visual square.
-export default function MonthView({ doc, month }) {
+export default function MonthView({ doc, month, groupFilter, onGroupFilter }) {
   const cells = monthRows(month).flat();
   const today = todayISO();
   const habits = visibleHabits(doc);
@@ -25,6 +25,8 @@ export default function MonthView({ doc, month }) {
     <>
       <GroupedHabits
         habits={habits}
+        filter={groupFilter}
+        onFilter={onGroupFilter}
         renderCards={(list) => (
           <div className="grid grid-cols-2 gap-3">
             {list.map((habit) => {

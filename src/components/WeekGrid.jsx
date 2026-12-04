@@ -13,7 +13,7 @@ import OptionSheet from './OptionSheet';
 
 // Each habit is a card with seven day tiles. The visible pill is 24px tall, but the
 // button around it is 40px, so the whole tile is easy to hit.
-export default function WeekGrid({ doc, monday, onEdit }) {
+export default function WeekGrid({ doc, monday, onEdit, groupFilter, onGroupFilter }) {
   const days = weekDates(monday);
   const today = todayISO();
   const habits = visibleHabits(doc);
@@ -25,6 +25,8 @@ export default function WeekGrid({ doc, monday, onEdit }) {
     <div className="space-y-3">
       <GroupedHabits
         habits={habits}
+        filter={groupFilter}
+        onFilter={onGroupFilter}
         renderCards={(list) =>
           list.map((habit) => {
             const count = days.filter((d) => isDone(doc, habit.id, toISO(d))).length;
