@@ -5,8 +5,7 @@ import { isDone } from '../../shared/doc.js';
 import { streaks } from '../../shared/streak.js';
 import { weekDates, weekdayShort, toISO, todayISO, parseISO } from '../lib/dates';
 import { streakText, optionLabel } from '../lib/format';
-import GroupSection from './GroupSection';
-import { groupHabits } from '../../shared/groups.js';
+import GroupedHabits from './GroupedHabits';
 import HabitCard from './HabitCard';
 import Check from './Check';
 import DayButton from './DayButton';
@@ -24,67 +23,68 @@ export default function WeekGrid({ doc, monday, onEdit }) {
 
   return (
     <div className="space-y-3">
-      {groupHabits(habits).map((section) => (
-        <GroupSection key={section.key} label={section.label} count={section.habits.length}>
-      {section.habits.map((habit) => {
-        const count = days.filter((d) => isDone(doc, habit.id, toISO(d))).length;
-        const { current } = streaks(doc.checks, habit, today);
-        const target = habit.timesPerWeek ?? 7;
-        const options = habit.options ?? [];
-        return (
-          <HabitCard
-            key={habit.id}
-            habit={habit}
-            subtitle={`${streakText(current)} · ${count}/${target} this week`}
-            onClick={() => onEdit(habit)}
-          >
-            <div className="grid grid-cols-7 gap-1.5">
-              {days.map((d) => {
-                const iso = toISO(d);
-                const done = isDone(doc, habit.id, iso);
-                const future = iso > today;
-                const isToday = iso === today;
-                const selected = selectedFor(habit, iso);
-                const picked = options.filter((o) => selected.includes(o.id));
-                const label = optionLabel(selected, options);
-                return (
-                  <div key={iso} className="flex flex-col items-stretch">
-                    <span className={`pb-1 text-center text-xs ${isToday ? 'font-semibold text-white' : 'text-kitt-muted'}`}>{weekdayShort(d)}</span>
-                    <DayButton
-                      onTap={() => tickCell(habit, iso, selected)}
-                      onLong={options.length ? () => setSheet({ habit, iso, selected }) : undefined}
-                      disabled={future}
-                      ariaPressed={done}
-                      ariaLabel={`${habit.name}, ${parseISO(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}${label ? `, ${label}` : ''}`}
-                      className={`relative flex h-10 w-full items-center justify-center ${future ? 'cursor-not-allowed' : 'active:scale-95'}`}
-                    >
-                      <span
-                        className={[
-                          'flex items-center justify-center overflow-hidden',
-                          future && !done ? 'h-6 w-6 rounded-full border-[1.5px] border-dashed border-[rgba(255,34,34,0.55)]' : 'h-6 w-full rounded-full',
-                          !future && !done ? 'border border-dashed border-[rgba(255,34,34,0.45)]' : '',
-                          isToday && !done ? 'ring-1 ring-white/70' : '',
-                        ].join(' ')}
-                        style={done ? { backgroundColor: habit.color, boxShadow: `0 0 12px ${habit.color}aa` } : undefined}
-                      >
-                        {picked.length > 0 ? (
-                          <span className="flex items-center gap-px text-[11px] leading-none" aria-hidden="true">
-                            {picked.slice(0, 3).map((o) => <span key={o.id}>{o.icon || '•'}</span>)}
-                            {picked.length > 3 && <span className="text-[10px]">+{picked.length - 3}</span>}
+      <GroupedHabits
+        habits={habits}
+        renderCards={(list) =>
+          list.map((habit) => {
+            const count = days.filter((d) => isDone(doc, habit.id, toISO(d))).length;
+            const { current } = streaks(doc.checks, habit, today);
+            const target = habit.timesPerWeek ?? 7;
+            const options = habit.options ?? [];
+            return (
+              <HabitCard
+                key={habit.id}
+                habit={habit}
+                subtitle={`${streakText(current)} · ${count}/${target} this week`}
+                onClick={() => onEdit(habit)}
+              >
+                <div className="grid grid-cols-7 gap-1.5">
+                  {days.map((d) => {
+                    const iso = toISO(d);
+                    const done = isDone(doc, habit.id, iso);
+                    const future = iso > today;
+                    const isToday = iso === today;
+                    const selected = selectedFor(habit, iso);
+                    const picked = options.filter((o) => selected.includes(o.id));
+                    const label = optionLabel(selected, options);
+                    return (
+                      <div key={iso} className="flex flex-col items-stretch">
+                        <span className={`pb-1 text-center text-xs ${isToday ? 'font-semibold text-white' : 'text-kitt-muted'}`}>{weekdayShort(d)}</span>
+                        <DayButton
+                          onTap={() => tickCell(habit, iso, selected)}
+                          onLong={options.length ? () => setSheet({ habit, iso, selected }) : undefined}
+                          disabled={future}
+                          ariaPressed={done}
+                          ariaLabel={`${habit.name}, ${parseISO(iso).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}${label ? `, ${label}` : ''}`}
+                          className={`relative flex h-10 w-full items-center justify-center ${future ? 'cursor-not-allowed' : 'active:scale-95'}`}
+                        >
+                          <span
+                            className={[
+                              'flex items-center justify-center overflow-hidden',
+                              future && !done ? 'h-6 w-6 rounded-full border-[1.5px] border-dashed border-[rgba(255,34,34,0.55)]' : 'h-6 w-full rounded-full',
+                              !future && !done ? 'border border-dashed border-[rgba(255,34,34,0.45)]' : '',
+                              isToday && !done ? 'ring-1 ring-white/70' : '',
+                            ].join(' ')}
+                            style={done ? { backgroundColor: habit.color, boxShadow: `0 0 12px ${habit.color}aa` } : undefined}
+                          >
+                            {picked.length > 0 ? (
+                              <span className="flex items-center gap-px text-[11px] leading-none" aria-hidden="true">
+                                {picked.slice(0, 3).map((o) => <span key={o.id}>{o.icon || '•'}</span>)}
+                                {picked.length > 3 && <span className="text-[10px]">+{picked.length - 3}</span>}
+                              </span>
+                            ) : done ? <Check /> : future ? null : <span className="h-[2px] w-2.5 rounded bg-white/35" />}
                           </span>
-                        ) : done ? <Check /> : future ? null : <span className="h-[2px] w-2.5 rounded bg-white/35" />}
-                      </span>
-                      <span className="sr-only">{done ? 'done' : 'not done'}</span>
-                    </DayButton>
-                  </div>
-                );
-              })}
-            </div>
-          </HabitCard>
-        );
-      })}
-        </GroupSection>
-      ))}
+                          <span className="sr-only">{done ? 'done' : 'not done'}</span>
+                        </DayButton>
+                      </div>
+                    );
+                  })}
+                </div>
+              </HabitCard>
+            );
+          })
+        }
+      />
 
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1 text-xs text-kitt-muted">
         <span className="inline-flex items-center gap-1"><span className="inline-block h-3 w-3 rounded-full bg-white/80" /> Done</span>
