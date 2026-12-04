@@ -7,8 +7,9 @@ import { archiveHabit, removeHabit } from '../lib/actions';
 const newOptionId = () =>
   globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2, 10);
 
-// KITT palette: reds and ambers. Existing habits keep whatever colour they already have.
-export const PALETTE = ['#ff2222', '#ff5a1f', '#ff8c00', '#ffb020', '#ff4d6d', '#c81d25'];
+// Colours offered for a habit. Existing habits keep whatever colour they already have.
+// The first is the default for new habits, and matches DEFAULT_COLOR in shared/doc.js.
+export const PALETTE = ['#16a34a', '#2563eb', '#9333ea', '#0d9488', '#db2777', '#eab308', '#9ca3af', '#f5f5f5'];
 
 const MODES = [
   { id: 'daily', label: 'Daily', hint: 'Consecutive days ticked.' },
